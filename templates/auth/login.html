@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Masuk ke akunmu - Nara's Kitchen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=DM+Sans:opsz,wght@9..40,400;9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+
+<section class="screen on" id="login">
+  <!-- Brand Panel Kiri Gradient Sesuai Figma -->
+  <div class="brand-panel grad" style="display:flex">
+    <img src="../../assets/logo-big.png" alt="Logo Nara's Kitchen">
+    <h2>Nara's Kitchen</h2>
+  </div>
+
+  <!-- Form Kanan Sesuai Figma -->
+  <div class="form-pane">
+    <div class="form">
+      <h1>Masuk ke akunmu</h1>
+      <p class="sub">Masuk untuk mulai mengelola pesanan Nara's Kitchen.</p>
+      
+      <div class="field">
+        <label>Email</label>
+        <div class="box">
+          <input type="email" id="email" placeholder="nama@email.com" value="kasir@naraskitchen.com">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <div class="box">
+          <input id="pw" type="password" placeholder="Masukkan password" value="12345678">
+          <img id="eye" src="../../assets/eye.svg" alt="Tampilkan" style="cursor:pointer">
+        </div>
+      </div>
+
+      <div class="forgot">
+        <a href="#lupa">Lupa password?</a>
+      </div>
+
+      <a class="btn p" href="../kasir/index.html">Masuk</a>
+
+      <div class="div"><i></i>atau<i></i></div>
+      <a class="btn g" href="#">
+        <img src="../../assets/google.svg" alt="">Lanjutkan dengan Google
+      </a>
+
+      <p class="signup">Belum punya akun? <a href="#daftar">Daftar sekarang</a></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.getElementById('eye').onclick = function() {
+    const p = document.getElementById('pw');
+    p.type = p.type === 'password' ? 'text' : 'password';
+  };
+</script>
+
+</body>
+</html>

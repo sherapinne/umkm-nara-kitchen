@@ -1,71 +1,664 @@
-/* Layar tambahan Nara's Kitchen. Teks diambil dari nama layer Figma; angka bertanda "contoh" adalah data contoh. */
-const Rp=n=>'Rp '+n.toLocaleString('id-ID');
-let pay='Tunai',got=50000,via='Ambil di outlet',cur='';
-const sel=()=>MENU.filter(m=>m.qty),tot=()=>sel().reduce((a,m)=>a+m.qty*m.price,0);
-const NAV=[['kasir','Kasir','nav-kasir.png'],['riwayat','Riwayat pesanan','nav-riwayat.png'],['laporan','Laporan harian','nav-laporan.png'],['kelola','Kelola menu','nav-menu.png'],['stok','Stok Bahan','nav-stok.png'],['profil','Profil','nav-profil.svg']];
-const side=(a,o)=>`<aside class="side grad"><div class="logo"><img src="assets/logo.png" alt=""><span>Nara's Kitchen</span></div><nav>${NAV.map(n=>`<a class="${n[0]==a?'act':''}" href="#${n[0]}"><img src="assets/${n[2]}" alt="">${n[1]}</a>`).join('')}</nav><div class="who"><b>${o?'Pemilik':'Kasir'}</b><small>Anda masuk sebagai ${o?'pemilik':'kasir'}</small></div></aside>`;
-const pg=(a,o,t,s,x,b)=>`${side(a,o)}<main class="pg"><div class="hd"><div><h1>${t}</h1><p class="sub">${s}</p></div>${x||''}</div>${b}</main>`;
-const F=(l,ph,v='',t='text')=>`<div class="field"><label>${l}</label><div class="box"><input type="${t}" placeholder="${ph}" value="${v}"></div></div>`;
-const TA=(l,ph)=>`<div class="field"><label>${l}</label><div class="box ta"><textarea placeholder="${ph}"></textarea></div></div>`;
-const A=(...b)=>`<div class="ac">${b.join('')}</div>`;
-const B=(t,h,c='')=>`<a class="bt ${c}" href="#${h}">${t}</a>`;
-const cd=(t,s,b,x='')=>`<section class="cd ${x}"><h3>${t}</h3><p class="s">${s}</p>${b}</section>`;
-const tb=(h,r)=>`<table class="tb"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(q=>`<tr>${q.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
-const tag=t=>`<span class="st ${{Selesai:'ok',Lunas:'ok',Aktif:'ok',Bagus:'ok',Diproses:'pr',Sedikit:'pr','Hampir Kadaluwarsa':'pr'}[t]||'bad'}">${t}</span>`;
-const kv=o=>o.map(([k,v])=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('');
-const chips=(a,on)=>`<div class="chips">${a.map(c=>`<button class="chip ${c==on?'on':''}">${c}</button>`).join('')}</div>`;
-const grid=(l,r)=>`<div class="g"><div>${l}</div><div class="col">${r}</div></div>`;
-const auth=(h,s,b)=>`<div class="brand-panel grad" style="display:flex"><img src="assets/logo-big.png" alt=""><h2>Nara's Kitchen</h2></div><div class="form-pane"><div class="form"><h1>${h}</h1><p class="sub">${s}</p>${b}</div></div>`;
-const GOOG=`<div class="div"><i></i>atau<i></i></div><a class="btn g" href="#"><img src="assets/google.svg" alt="">Lanjutkan dengan Google</a>`;
-const ORD=[['#025','14.20','Outlet','1x Ayam Geprek, 2x Kulit Ayam',32000,'Diproses'],['#024','13.52','WhatsApp','2x Katsu, 1x Karaage',59000,'Selesai'],['#023','13.50','ShopeeFood','2x Katsu, 1x Ayam Geprek',56000,'Selesai'],['#022','13.48','WhatsApp','2x Geprek, 1x Katsu',41000,'Dibatalkan']];
-const itemsTb=()=>{const s=sel();return tb(['Menu','Jumlah','Subtotal'],s.map(m=>[`<b>${m.name}</b><br><small>${Rp(m.price)} / porsi</small>`,m.qty+'x',Rp(m.qty*m.price)]))+kv([['Jumlah item',s.reduce((a,m)=>a+m.qty,0)],['Total pembelian',Rp(tot())]])};
-const topbar=`<header class="tp"><b>Nara's Kitchen</b><span>Buka hari ini • 09.00 – 21.00 WIB</span></header>`;
-const DESC={geprek:'Nasi, ayam geprek, sambal, dan lalapan segar.',karaage:'Nasi dengan ayam karaage dan saus pilihan.',katsu:'Nasi dengan ayam katsu renyah dan saus.',kulit:'Kulit ayam krispi, cocok untuk camilan.'};
-const DLG={selesai:['Tandai pesanan selesai?','Pesanan #025 akan dipindahkan ke status Selesai.','Tandai selesai','riwayat'],batal:['Batalkan pesanan?','Pesanan #025 akan dibatalkan dan tidak dihitung dalam laporan.','Batalkan pesanan','riwayat'],bayar:['Catat pembayaran','Pilih metode pembayaran untuk pesanan #025 (Tunai, QRIS, atau Transfer), lalu simpan.','Simpan pembayaran','detail']};
 
-const S={
-daftar:auth('Buat akun baru','Daftar untuk mulai memakai Nara\'s Kitchen.',F('Nama lengkap','Nama kamu')+F('Email','nama@email.com','','email')+F('Password','Minimal 8 karakter','','password')+`<a class="btn p" href="#otp">Daftar</a>${GOOG}<p class="signup">Sudah punya akun? <a href="#login">Masuk</a></p>`),
-lupa:auth('Lupa password?','Masukkan email terdaftar. Kami akan mengirim tautan untuk mengatur ulang password kamu.',F('Email','nama@email.com','','email')+`<a class="btn p" href="#otp">Kirim tautan</a><p class="signup">Ingat password kamu? <a href="#login">Kembali ke Masuk</a></p>`),
-otp:auth('Verifikasi email','Masukkan 6 digit kode yang kami kirim ke nama@email.com.',`<div class="otp">${[2,4,'','','',''].map(d=>`<input maxlength="1" value="${d}">`).join('')}</div><a class="btn p" href="#login">Verifikasi</a><p class="signup">Kirim ulang kode dalam 00:59<br>Belum terima kode? <a href="#">Kirim ulang</a></p>`),
-riwayat:pg('riwayat',0,'Riwayat Pesanan','21 November 2026',B('Unduh laporan','unduh','p'),chips(['Semua 25','Diproses 1','Selesai 23','Dibatalkan 1'],'Semua 25')+cd('Daftar pesanan','Data contoh',tb(['No.','Jam','Sumber','Pesanan','Total','Status','Aksi'],ORD.map(o=>[o[0],o[1],o[2],o[3],Rp(o[4]),tag(o[5]),'<a class="lk" href="#detail">Lihat detail</a>'])),'mt')),
-detail:pg('riwayat',0,'Detail Pesanan #025','Rincian pesanan dan alur statusnya.',tag('Diproses'),grid(cd('Item pesanan','2 jenis menu • 3 porsi','<div id="dI"></div>')+cd('Metode pembayaran','',kv([['Metode','Tunai'],['Status pembayaran','Lunas']]),'mt'),cd('Informasi pesanan','',kv([['Nomor pesanan','#025'],['Sumber pesanan','Outlet'],['Waktu masuk','14.20 WIB'],['Dicatat oleh','Kasir']]))+cd('Alur status','',kv([['✓ Pesanan masuk','14.20 WIB'],['Diproses','Sekarang'],['Selesai','—']])))+A(B('Kembali','riwayat'),'<button class="bt" data-dlg="batal">Batalkan pesanan</button>','<button class="bt" data-dlg="bayar">Catat pembayaran</button>','<button class="bt p" data-dlg="selesai">Tandai selesai</button>')),
-laporan:pg('laporan',0,'Laporan Harian','21 November 2026 - data contoh',B('Unduh laporan','unduh','p'),`<div class="stats">${[['Total Penjualan','Rp 1.045.000'],['Jumlah Pesanan','25'],['Menu Terlaris','Geprek'],['Terjual','80 porsi']].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`+grid(cd('Porsi terjual per menu','',[['Geprek',80],['Karaage',30],['Katsu',10]].map(x=>`<div class="br"><span>${x[0]}</span><i style="width:${x[1]*.6}%"></i><b>${x[1]}</b></div>`).join(''))+cd('Riwayat Transaksi','',tb(['Jam','Total','Pesanan','Sumber'],ORD.slice(0,2).map(o=>[o[1],Rp(o[4]),o[3],o[2]])),'mt'),cd('Pesanan per sumber','',[['Outlet',70],['WhatsApp',30],['ShopeeFood',10]].map(x=>`<div class="br"><span>${x[0]}</span><i style="width:${x[1]*.6}%"></i><b>${x[1]}</b></div>`).join('')))),
-get kelola(){return pg('kelola',1,'Kelola Menu','Perubahan langsung tampil di web pelanggan dan layar kasir.',B('Tambah Menu','tambahmenu','p'),grid(cd('Daftar menu','',tb(['Menu','Harga','Tersedia'],MENU.map(m=>[m.name,Rp(m.price)+',00',m.habis?'Tidak':'Ya']))),cd('Edit menu','',F('Nama Menu','','Rice Bowl Ayam Karaage')+F('Harga (Rp)','','15.000,00')+TA('Deskripsi','Nasi Ayam Karaage dengan saus yang dipilih sendiri, dilengkapi dengan sayuran')+'<div class="up">Unggah Foto</div>'+A('<button class="bt">Hapus Menu</button>','<button class="bt p">Simpan Perubahan</button>'))))},
-tambahmenu:pg('kelola',1,'Tambah Menu','Lengkapi detail menu baru untuk restoran Anda.','',grid(cd('Informasi menu','Kolom bertanda * wajib diisi.',F('Nama menu *','Contoh: Rice Bowl Ayam Geprek')+F('Harga (Rp) *','12.000','','number')+TA('Deskripsi','Ceritakan komposisi, rasa, atau pilihan menu Anda.')),cd('Foto menu','Opsional','<div class="up">Klik untuk unggah foto<br><small>JPG atau PNG, maksimal 5 MB.</small></div>')+cd('Ketersediaan','Menu akan tampil di layar kasir dan web pelanggan setelah disimpan.',kv([['Tersedia','Ya']])))+A(B('Batal','kelola'),B('Simpan Menu','kelola','p'))),
-stok:pg('stok',1,'Stok Bahan','21 November 2026 - data contoh',A(B('Tambah Item','tambahitem','p'),B('Catat Pemakaian','pemakaian')),`<div class="stats">${[['Total Item','5'],['Stok Item Menipis','1'],['Stok Item Habis','0'],['Stok Expired','0']].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`+F('Cari','Cari Item disini . . .')+cd('Daftar stok','',tb(['Item','Tanggal masuk','Jumlah','Terpakai','Sisa stok','Status','Kedaluwarsa'],[['Dada Ayam','21/11/2026 05.00 WIB','10 potong','5 potong','5 potong',tag('Hampir Kadaluwarsa'),'23/11/2026'],['Minyak Goreng','21/11/2026 08.00 WIB','4 Liter','0','4 Liter',tag('Bagus'),'21/12/2026'],['Telur','21/11/2026 08.00 WIB','30 butir','25 butir','5 butir',tag('Sedikit'),'21/12/2026']]))),
-tambahitem:pg('stok',1,'Tambah Item Stok Bahan','Catat bahan baru agar persediaan restoran tetap terpantau.','',grid(cd('Detail bahan','Kolom bertanda * wajib diisi.',F('Nama bahan *','Contoh: Dada Ayam')+F('Stok awal *','10','','number')+F('Satuan *','potong, liter, butir')+F('Batas minimum','Pengingat muncul saat stok mencapai batas ini','','number')+TA('Catatan (opsional)','Contoh: Simpan di chiller, rak paling atas.')),cd('Tanggal stok','Tanggal dan waktu dalam WIB.',F('Tanggal pencatatan','','21/11/2026 08.00')+F('Tanggal kedaluwarsa','','')+kv([['Tidak memiliki tanggal kedaluwarsa','Opsional']]))+cd('Pencatatan otomatis','Stok awal akan dicatat sebagai transaksi bahan masuk. Status stok diperbarui otomatis.',''))+A(B('Batal','stok'),B('Simpan Item','stok','p'))),
-pemakaian:pg('stok',1,'Catat Pemakaian Bahan','Sisa stok saat ini: 5 potong.','',grid(cd('Detail pemakaian','Kolom bertanda * wajib diisi.',F('Jumlah terpakai *','0','','number')+F('Tanggal pemakaian','','21/11/2026 14.20')+TA('Keperluan (opsional)','Contoh: Simpan di chiller, rak paling atas.')),cd('Ringkasan bahan','',kv([['Dada Ayam',tag('Hampir Kadaluwarsa')],['Stok masuk','10 potong'],['Terpakai','5 potong'],['Sisa stok','5 potong'],['Kadaluwarsa','23/11/2026 00.00 WIB']])+'<p class="s">Sisa 50% dari stok masuk</p>')+'')+A(B('Batal','stok'),B('Simpan Pemakaian','stok','p'))),
-profil:pg('profil',1,'Profil Pemilik','Kelola akun pemilik dan informasi usaha Anda.','',grid(cd("Nara's Kitchen",'Akun pemilik • Akses penuh pengelolaan usaha',kv([['Status','Restoran aktif'],['ID Outlet','NK-001']]))+cd('Informasi akun & usaha','Detail kontak dan identitas restoran Anda.',F('Nama usaha','','Nara\'s Kitchen')+F('Email','nama@email.com','','email')+F('Nomor WhatsApp','08xx xxxx xxxx'),'mt'),cd('Jam operasional','Waktu Indonesia Barat (WIB)',kv([['Senin – Jumat','09.00 – 21.00'],['Sabtu','09.00 – 22.00'],['Minggu','09.00 – 21.00']]))+cd('Keamanan & akses','',`<a class="row" href="#sandi">Ubah kata sandi<small>Lindungi akun pemilik Anda.</small></a><a class="row" href="#staf">Kelola akses staf<small>Atur kasir dan izin pengelolaan.</small></a>`,'mt'))+A(B('Keluar akun','pilih'),B('Batal','kasir'))),
-sandi:pg('profil',1,'Ubah Kata Sandi','Lindungi akun pemilik Anda.','',grid(cd('Kata sandi','Kolom bertanda * wajib diisi.',F('Kata sandi saat ini *','','','password')+'<a class="lk" href="#lupa">Lupa kata sandi saat ini?</a>'+F('Kata sandi baru *','','','password')+F('Konfirmasi kata sandi baru *','','','password')),cd('Syarat kata sandi','Pastikan semua syarat terpenuh',kv([['✓ Minimal 8 karakter',''],['✓ Huruf besar dan huruf kecil',''],['Mengandung angka',''],['Berbeda dari kata sandi lama','']]))+cd('Keamanan akun','Jangan bagikan kata sandi kepada siapa pun. Perubahan berlaku setelah disimpan.',''))+A(B('Batal','profil'),B('Simpan Kata Sandi','profil','p'))),
-staf:pg('profil',1,'Kelola Akses Staf','Atur kasir dan izin pengelolaan.',B('Tambah staf','staf','p'),grid(cd('Daftar staf','4 akun kasir • data contoh',tb(['Nama','Peran','Status','Aksi'],[['Dimas Pratama','Kasir',tag('Aktif'),'Atur izin'],['Sinta Lestari','Kasir',tag('Aktif'),'Atur izin'],['Raka Wijaya','Kasir',tag('Aktif'),'Atur izin'],['Maya Anggraini','Kasir',tag('Nonaktif'),'Atur izin']])),cd('Izin peran Kasir','Berlaku untuk semua akun kasir',kv([['Buat dan konfirmasi pesanan','Ya'],['Lihat riwayat pesanan','Ya'],['Kelola menu dan stok','Tidak']]))+cd('Info akses pemilik','Pemilik memiliki akses penuh.',''))+A(B('Kembali','profil'))),
-unduh:pg('riwayat',0,'Unduh Laporan','Pilih periode dan format laporan pesanan Anda','<a class="lk" href="#riwayat">←  Kembali ke riwayat pesanan</a>',grid(cd('Pengaturan laporan','Sesuaikan data yang ingin Anda unduh.','<div class="lbl">Periode laporan</div>'+chips(['Hari ini','7 hari terakhir','Bulan ini','Kustom'],'Hari ini')+'<div class="lbl">Jenis laporan</div>'+kv([['Laporan penjualan','Ringkasan penjualan dan rincian setiap pesanan']])+'<div class="lbl">Format unduhan</div>'+chips(['PDF','Excel (.xlsx)','CSV'],'PDF')),cd('Ringkasan unduhan','Periksa laporan sebelum mengunduh.',kv([['Periode','21 November 2026'],['Pesanan dalam laporan','25 pesanan'],['Selesai','23'],['Diproses','1'],['Dibatalkan','1'],['Isi laporan','PDF • Semua status pesanan']])+A('<button class="bt p" onclick="alert(\'Laporan contoh diunduh.\')">Unduh Laporan</button>')))),
-berhasil:pg('kasir',0,'Pembayaran berhasil','Pembayaran telah diterima. Pesanan #026 sudah lunas.','',`<div class="ok-c">✓</div><div class="ctr">${cd('Ringkasan pembayaran','Pesanan #026 • Sumber: Outlet',kv([['Total dibayar','Rp 32.000'],['Metode pembayaran','QRIS / Transfer'],['Status pembayaran','Lunas'],['Sisa tagihan','Rp 0']])+'<p class="s">Transaksi sudah tercatat di riwayat pesanan dan laporan harian.</p>'+A(B('Cetak struk','struk'),'<a class="bt p" data-reset href="#kasir">Pesanan baru</a>'))}</div>`),
-struk:pg('kasir',0,'Cetak struk','','',`<div class="ok-c">✓</div><div class="ctr"><h2>Struk berhasil dicetak</h2><p class="sub">Silakan berikan struk kepada pelanggan.<br>Pesanan #026 • Pembayaran lunas</p>${A('<button class="bt" onclick="alert(\'Struk dicetak ulang.\')">Cetak struk</button>','<a class="bt p" data-reset href="#kasir">Pesanan baru</a>')}</div>`),
-tersimpan:pg('kasir',0,'Transaksi tersimpan!','Pesanan #026 sudah masuk ke Riwayat pesanan dan Laporan harian.','',`<div class="ok-c">✓</div><div class="ctr" id="tS"></div>`),
+/* 
+ * Layar tambahan Nara's Kitchen.
+ * Teks diambil dari nama layer Figma.
+ * Angka bertanda "contoh" adalah data contoh.
+ */
+
+// ==========================================
+// KONFIGURASI DAN STATE
+// ==========================================
+
+const Rp = (n) => 'Rp ' + n.toLocaleString('id-ID');
+
+let pay = 'Tunai';
+let got = 50000;
+let via = 'Ambil di outlet';
+let cur = '';
+
+const sel = () => MENU.filter((m) => m.qty);
+
+const tot = () =>
+    sel().reduce((a, m) => a + m.qty * m.price, 0);
+
+// ==========================================
+// NAVIGASI SIDEBAR
+// ==========================================
+
+const NAV = [
+    ['kasir', 'Kasir', 'nav-kasir.png'],
+    ['riwayat', 'Riwayat pesanan', 'nav-riwayat.png'],
+    ['laporan', 'Laporan harian', 'nav-laporan.png'],
+    ['kelola', 'Kelola menu', 'nav-menu.png'],
+    ['stok', 'Stok Bahan', 'nav-stok.png'],
+    ['profil', 'Profil', 'nav-profil.svg'],
+];
+
+// ==========================================
+// HELPER KOMPONEN HTML
+// ==========================================
+
+const side = (a, o) => `
+    <aside class="side grad">
+        <div class="logo">
+            <img src="assets/logo.png" alt="">
+            <span>Nara's Kitchen</span>
+        </div>
+
+        <nav>
+            ${NAV.map((n) => `
+                <a class="${n[0] == a ? 'act' : ''}" href="#${n[0]}">
+                    <img src="assets/${n[2]}" alt="">
+                    ${n[1]}
+                </a>
+            `).join('')}
+        </nav>
+
+        <a href="#pilih" class="who" title="Klik untuk keluar / ganti role">
+            <b>${o ? 'Admin' : 'Kasir'}</b>
+            <small>Anda masuk sebagai ${o ? 'admin' : 'kasir'}</small>
+            <span class="exit-hint">Keluar akun &rarr;</span>
+        </a>
+    </aside>
+`;
+
+const pg = (a, o, t, s, x, b) => `
+    ${side(a, o)}
+
+    <main class="pg">
+        <div class="hd">
+            <div>
+                <h1>${t}</h1>
+                <p class="sub">${s}</p>
+            </div>
+
+            ${x || ''}
+        </div>
+
+        ${b}
+    </main>
+`;
+
+const F = (l, ph, v = '', t = 'text') => `
+    <div class="field">
+        <label>${l}</label>
+        <div class="box">
+            <input type="${t}" placeholder="${ph}" value="${v}">
+        </div>
+    </div>
+`;
+
+const TA = (l, ph) => `
+    <div class="field">
+        <label>${l}</label>
+        <div class="box ta">
+            <textarea placeholder="${ph}"></textarea>
+        </div>
+    </div>
+`;
+
+const A = (...b) => `
+    <div class="ac">
+        ${b.join('')}
+    </div>
+`;
+
+const B = (t, h, c = '') => `
+    <a class="bt ${c}" href="#${h}">${t}</a>
+`;
+
+const cd = (t, s, b, x = '') => `
+    <section class="cd ${x}">
+        <h3>${t}</h3>
+        <p class="s">${s}</p>
+        ${b}
+    </section>
+`;
+
+const tb = (h, r) => `
+    <table class="tb">
+        <tr>
+            ${h.map((x) => `<th>${x}</th>`).join('')}
+        </tr>
+
+        ${r.map((q) => `
+            <tr>
+                ${q.map((c) => `<td>${c}</td>`).join('')}
+            </tr>
+        `).join('')}
+    </table>
+`;
+
+const tag = (t) => `
+    <span class="st ${
+        {
+            Selesai: 'ok',
+            Lunas: 'ok',
+            Aktif: 'ok',
+            Bagus: 'ok',
+            Diproses: 'pr',
+            Sedikit: 'pr',
+            'Hampir Kadaluwarsa': 'pr',
+        }[t] || 'bad'
+    }">
+        ${t}
+    </span>
+`;
+
+const kv = (o) => o.map(([k, v]) => `
+    <div class="kv">
+        <span>${k}</span>
+        <b>${v}</b>
+    </div>
+`).join('');
+
+const chips = (a, on) => `
+    <div class="chips">
+        ${a.map((c) => `
+            <button class="chip ${c == on ? 'on' : ''}">
+                ${c}
+            </button>
+        `).join('')}
+    </div>
+`;
+
+const grid = (l, r) => `
+    <div class="g">
+        <div>${l}</div>
+        <div class="col">${r}</div>
+    </div>
+`;
+
+const auth = (h, s, b) => `
+    <div class="brand-panel grad" style="display:flex">
+        <img src="assets/logo-big.png" alt="">
+        <h2>Nara's Kitchen</h2>
+    </div>
+
+    <div class="form-pane">
+        <div class="form">
+            <h1>${h}</h1>
+            <p class="sub">${s}</p>
+            ${b}
+        </div>
+    </div>
+`;
+
+const GOOG = `
+    <div class="div">
+        <i></i>atau<i></i>
+    </div>
+
+    <a class="btn g" href="#">
+        <img src="assets/google.svg" alt="">
+        Lanjutkan dengan Google
+    </a>
+`;
+
+
+// ==========================================
+// DATA CONTOH
+// ==========================================
+
+const ORD = [
+    ['#025', '14.20', 'Outlet', '1x Ayam Geprek, 2x Kulit Ayam', 32000, 'Diproses'],
+    ['#024', '13.52', 'WhatsApp', '2x Katsu, 1x Karaage', 59000, 'Selesai'],
+    ['#023', '13.50', 'ShopeeFood', '2x Katsu, 1x Ayam Geprek', 56000, 'Selesai'],
+    ['#022', '13.48', 'WhatsApp', '2x Geprek, 1x Katsu', 41000, 'Dibatalkan'],
+];
+
+const itemsTb = () => {
+    const s = sel();
+
+    return (
+        tb(
+            ['Menu', 'Jumlah', 'Subtotal'],
+            s.map((m) => [
+                `<b>${m.name}</b><br><small>${Rp(m.price)} / porsi</small>`,
+                m.qty + 'x',
+                Rp(m.qty * m.price),
+            ])
+        ) +
+        kv([
+            ['Jumlah item', s.reduce((a, m) => a + m.qty, 0)],
+            ['Total pembelian', Rp(tot())],
+        ])
+    );
 };
 
-const D={
-konfirmasi:()=>{const t=tot();const box=pay=='Tunai'?chips(['Uang pas','50.000','100.000'],'').replace(/<button class="chip /g,m=>m)+F('Uang diterima (Rp)','Contoh: 50.000',got,'number')+`<div class="kv"><span>Kembalian</span><b id="kb">${got>=t?Rp(got-t):'—'}</b></div>`:pay=='QRIS'?`<div class="qr"></div><p class="s ctr">Pindai untuk membayar • QRIS Nara’s Kitchen</p>`+kv([['Nominal',Rp(t)],['Status','Menunggu pembayaran']]):kv([['Rekening','0000 0000 00 (contoh)'],['Atas nama',"Nara's Kitchen"],['Nominal',Rp(t)],['Status','Menunggu transfer']]);
- return pg('kasir',0,'Konfirmasi Transaksi','Pesanan #026 • Sumber: '+source,'',grid(cd('Rincian pesanan','Periksa sebelum menyimpan.',itemsTb()),cd('Metode pembayaran','Pilih cara pelanggan membayar.',`<div class="chips">${['Tunai','QRIS','Transfer'].map(p=>`<button class="chip ${p==pay?'on':''}" data-pay="${p}">${p}</button>`).join('')}</div>`+box)+cd('Tercatat otomatis','Setelah disimpan, transaksi masuk ke riwayat dan laporan hari ini. Pastikan pembayaran sudah diterima.',''))+A(B('Kembali','kasir'),'<button class="bt p" data-go>Simpan Transaksi</button>'))},
-pembeli:()=>`<div class="pw">${topbar}<div class="pb"><main><h1>Mau makan apa hari ini?</h1><p class="sub">Pilih menu favoritmu, lalu kirim pesanan ke penjual.</p>${chips(['Semua','Makanan','Minuman'],'Semua')}<div class="pgrid">${MENU.map(m=>`<div class="pc ${m.habis?'out':''}"><div class="photo"><img src="assets/${m.img}" alt=""></div><h3>${m.name}</h3><p>${DESC[m.id]}</p><b class="price2">${Rp(m.price)}</b>${m.habis?'<button class="add" disabled>Habis</button>':m.qty?`<div class="step"><button data-id="${m.id}" data-d="-1">−</button><span>${m.qty}</span><button class="plus" data-id="${m.id}" data-d="1">+</button></div>`:`<button class="add" data-id="${m.id}" data-d="1">Tambah</button>`}</div>`).join('')}</div></main><aside class="cd cartp"><h3>Pesananmu</h3><p class="s">${sel().length} menu dipilih • ${sel().reduce((a,m)=>a+m.qty,0)} porsi</p>${kv(sel().map(m=>[m.name+'<br><small>'+m.qty+' x '+Rp(m.price)+'</small>',Rp(m.qty*m.price)]))}${kv([['Total pembelian',Rp(tot())]])}<p class="s">Pesanan akan dikirim ke WhatsApp Nara's Kitchen.</p>${sel().length?'<a class="btn p" href="#pemesan">Lanjut</a>':'<button class="btn p" disabled>Lanjut</button>'}</aside></div></div>`,
-pemesan:()=>`<div class="pw">${topbar}<div class="pb"><main><a class="lk" href="#pembeli">←  Kembali ke menu</a><h1>Lengkapi Pesanan</h1><p class="sub">Isi data singkat agar penjual bisa memproses pesananmu.</p>${cd('Data pemesan','Kolom bertanda * wajib diisi.',F('Nama *','Nama kamu','Budi')+F('Nomor WhatsApp *','08xx xxxx xxxx')+'<div class="lbl">Cara pengambilan *</div>'+chips(['Ambil di outlet','Antar ke lokasi'],via).replace(/<button class="chip/g,'<button data-via class="chip')+'<p class="s">Pesanan siap sekitar 15–20 menit.</p>'+TA('Catatan untuk penjual (opsional)','Contoh: Sambal dipisah.'))}</main><aside class="cd cartp"><h3>Ringkasan pesanan</h3>${kv(sel().map(m=>[m.name+'<br><small>'+m.qty+' x '+Rp(m.price)+'</small>',Rp(m.qty*m.price)]))}${kv([['Jumlah item',sel().reduce((a,m)=>a+m.qty,0)],['Total pembelian',Rp(tot())]])}<a class="btn p" href="#terkirim">Kirim Pesanan</a></aside></div></div>`,
-terkirim:()=>`<div class="pw">${topbar}<div class="ctr"><div class="ok-c">✓</div><h1>Pesanan terkirim!</h1><p class="sub">Pesananmu sudah diteruskan ke penjual.</p>${cd('','',kv([['Nomor pesanan','#026'],['Nama pemesan','Budi'],['Pengambilan',via+', 15–20 menit'],['Total pembelian',Rp(tot())]])+A('<a class="bt p" data-reset href="#pembeli">Pesan lagi</a>'))}</div></div>`,
-detail:()=>{document.getElementById('dI').innerHTML=itemsTb()},
-tersimpan:()=>{document.getElementById('tS').innerHTML=cd('','',kv([['Nomor pesanan','#026'],['Sumber pesanan',source],['Metode pembayaran','Tunai'],['Status pesanan','Diproses'],['Total pembelian',Rp(tot())],['Uang diterima',Rp(got)],['Kembalian',Rp(Math.max(0,got-tot()))]])+A(B('Lihat detail pesanan','detail'),'<a class="bt p" data-reset href="#kasir">Pesanan baru</a>'))},
-};
-['konfirmasi','pembeli','pemesan','terkirim'].forEach(k=>S[k]='');
+const topbar = `
+    <header class="tp">
+        <b>Nara's Kitchen</b>
+        <span>Buka hari ini • 09.00 – 21.00 WIB</span>
+    </header>
+`;
 
-function build(){Object.keys(S).forEach(id=>{if(document.getElementById(id))return;const s=document.createElement('section');s.className='screen';s.id=id;s.innerHTML=S[id];document.body.insertBefore(s,document.querySelector('script:last-of-type'))})}
-function dyn(id){cur=id;const f=D[id];if(!f)return;const el=document.getElementById(id);if(S[id]===''){el.innerHTML=f()}else f()}
-document.addEventListener('click',e=>{
- const g=s=>e.target.closest(s);let t;
- if(t=g('[data-dlg]')){const d=DLG[t.dataset.dlg],o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="dlg"><h2>${d[0]}</h2><p class="sub">${d[1]}</p>${A('<button class="bt" data-x>Batal</button>',`<button class="bt p" data-x data-to="${d[3]}">${d[2]}</button>`)}</div>`;document.body.append(o);return}
- if(t=g('[data-x]')){document.querySelector('.ov').remove();if(t.dataset.to)location.hash=t.dataset.to;return}
- if(t=g('[data-pay]')){pay=t.dataset.pay;dyn(cur);return}
- if(t=g('[data-via]')){via=t.textContent;dyn(cur);return}
- if(g('[data-reset]')){MENU.forEach(m=>m.qty=0);render();return}
- if(t=g('.chips .chip')){if(cur==='konfirmasi'&&!t.dataset.pay){got=t.textContent=='Uang pas'?tot():parseInt(t.textContent)*1000;dyn(cur)}return}
- if(g('[data-go]')){if(pay=='Tunai'&&got<tot())alert('Uang diterima kurang dari total pembelian.');else location.hash=pay=='Tunai'?'tersimpan':'berhasil';return}
- if(g('[data-id]')&&(cur==='pembeli'))setTimeout(()=>dyn('pembeli'),0);
+const DESC = {
+    geprek: 'Nasi, ayam geprek, sambal, dan lalapan segar.',
+    karaage: 'Nasi dengan ayam karaage dan saus pilihan.',
+    katsu: 'Nasi dengan ayam katsu renyah dan saus.',
+    kulit: 'Kulit ayam krispi, cocok untuk camilan.',
+};
+
+// ==========================================
+// KONFIGURASI DIALOG
+// ==========================================
+
+const DLG = {
+    selesai: [
+        'Tandai pesanan selesai?',
+        'Pesanan #025 akan dipindahkan ke status Selesai.',
+        'Tandai selesai',
+        'riwayat',
+    ],
+
+    batal: [
+        'Batalkan pesanan?',
+        'Pesanan #025 akan dibatalkan dan tidak dihitung dalam laporan.',
+        'Batalkan pesanan',
+        'riwayat',
+    ],
+
+    bayar: [
+        'Catat pembayaran',
+        'Pilih metode pembayaran untuk pesanan #025 (Tunai, QRIS, atau Transfer), lalu simpan.',
+        'Simpan pembayaran',
+        'detail',
+    ],
+};
+
+
+// ==========================================
+// TAMPILAN DINAMIS
+// ==========================================
+
+const D = {
+    konfirmasi: () => {
+        const t = tot();
+
+        const box =
+            pay == 'Tunai'
+                ? chips(['Uang pas', '50.000', '100.000'], '')
+                    .replace(/<button class="chip /g, (m) => m) +
+                  F('Uang diterima (Rp)', 'Contoh: 50.000', got, 'number') +
+                  `
+                    <div class="kv">
+                        <span>Kembalian</span>
+                        <b id="kb">
+                            ${got >= t ? Rp(got - t) : '—'}
+                        </b>
+                    </div>
+                  `
+                : pay == 'QRIS'
+                    ? `
+                        <div class="qr"></div>
+                        <p class="s ctr">
+                            Pindai untuk membayar • QRIS Nara’s Kitchen
+                        </p>
+                      ` +
+                      kv([
+                          ['Nominal', Rp(t)],
+                          ['Status', 'Menunggu pembayaran'],
+                      ])
+                    : kv([
+                          ['Rekening', '0000 0000 00 (contoh)'],
+                          ['Atas nama', "Nara's Kitchen"],
+                          ['Nominal', Rp(t)],
+                          ['Status', 'Menunggu transfer'],
+                      ]);
+
+        return pg(
+            'kasir',
+            0,
+            'Konfirmasi Transaksi',
+            'Pesanan #026 • Sumber: ' + source,
+            '',
+            grid(
+                cd('Rincian pesanan', 'Periksa sebelum menyimpan.', itemsTb()),
+                cd(
+                    'Metode pembayaran',
+                    'Pilih cara pelanggan membayar.',
+                    `
+                        <div class="chips">
+                            ${['Tunai', 'QRIS', 'Transfer'].map((p) => `
+                                <button class="chip ${p == pay ? 'on' : ''}" data-pay="${p}">
+                                    ${p}
+                                </button>
+                            `).join('')}
+                        </div>
+                    ` +
+                    box +
+                    cd(
+                        'Tercatat otomatis',
+                        'Setelah disimpan, transaksi masuk ke riwayat dan laporan hari ini. Pastikan pembayaran sudah diterima.',
+                        ''
+                    )
+                )
+            ) +
+            A(
+                B('Kembali', 'kasir'),
+                '<button class="bt p" data-go>Simpan Transaksi</button>'
+            )
+        );
+    },
+
+    pembeli: () => `
+        <div class="pw">
+            ${topbar}
+
+            <div class="pb">
+                <main>
+                    <h1>Mau makan apa hari ini?</h1>
+                    <p class="sub">
+                        Pilih menu favoritmu, lalu kirim pesanan ke penjual.
+                    </p>
+
+                    ${chips(['Semua', 'Makanan', 'Minuman'], 'Semua')}
+
+                    <div class="pgrid">
+                        ${MENU.map((m) => `
+                            <div class="pc ${m.habis ? 'out' : ''}">
+                                <div class="photo">
+                                    <img src="assets/${m.img}" alt="">
+                                </div>
+
+                                <h3>${m.name}</h3>
+                                <p>${DESC[m.id]}</p>
+                                <b class="price2">${Rp(m.price)}</b>
+
+                                ${
+                                    m.habis
+                                        ? '<button class="add" disabled>Habis</button>'
+                                        : m.qty
+                                            ? `
+                                                <div class="step">
+                                                    <button data-id="${m.id}" data-d="-1">−</button>
+                                                    <span>${m.qty}</span>
+                                                    <button class="plus" data-id="${m.id}" data-d="1">+</button>
+                                                </div>
+                                              `
+                                            : `
+                                                <button class="add" data-id="${m.id}" data-d="1">
+                                                    Tambah
+                                                </button>
+                                              `
+                                }
+                            </div>
+                        `).join('')}
+                    </div>
+                </main>
+
+                <aside class="cd cartp">
+                    <h3>Pesananmu</h3>
+
+                    <p class="s">
+                        ${sel().length} menu dipilih •
+                        ${sel().reduce((a, m) => a + m.qty, 0)} porsi
+                    </p>
+
+                    ${kv(sel().map((m) => [
+                        m.name + '<br><small>' + m.qty + ' x ' + Rp(m.price) + '</small>',
+                        Rp(m.qty * m.price),
+                    ]))}
+
+                    ${kv([['Total pembelian', Rp(tot())]])}
+
+                    <p class="s">
+                        Pesanan akan dikirim ke WhatsApp Nara's Kitchen.
+                    </p>
+
+                    ${
+                        sel().length
+                            ? '<a class="btn p" href="#pemesan">Lanjut</a>'
+                            : '<button class="btn p" disabled>Lanjut</button>'
+                    }
+                </aside>
+            </div>
+        </div>
+    `,
+
+    pemesan: () => `
+        <div class="pw">
+            ${topbar}
+
+            <div class="pb">
+                <main>
+                    <a class="lk" href="#pembeli">← Kembali ke menu</a>
+
+                    <h1>Lengkapi Pesanan</h1>
+                    <p class="sub">
+                        Isi data singkat agar penjual bisa memproses pesananmu.
+                    </p>
+
+                    ${cd(
+                        'Data pemesan',
+                        'Kolom bertanda * wajib diisi.',
+                        F('Nama *', 'Nama kamu', 'Budi') +
+                        F('Nomor WhatsApp *', '08xx xxxx xxxx') +
+                        '<div class="lbl">Cara pengambilan *</div>' +
+                        chips(['Ambil di outlet', 'Antar ke lokasi'], via)
+                            .replace(/<button class="chip/g, '<button data-via class="chip') +
+                        '<p class="s">Pesanan siap sekitar 15–20 menit.</p>' +
+                        TA('Catatan untuk penjual (opsional)', 'Contoh: Sambal dipisah.')
+                    )}
+                </main>
+
+                <aside class="cd cartp">
+                    <h3>Ringkasan pesanan</h3>
+
+                    ${kv(sel().map((m) => [
+                        m.name + '<br><small>' + m.qty + ' x ' + Rp(m.price) + '</small>',
+                        Rp(m.qty * m.price),
+                    ]))}
+
+                    ${kv([
+                        ['Jumlah item', sel().reduce((a, m) => a + m.qty, 0)],
+                        ['Total pembelian', Rp(tot())],
+                    ])}
+
+                    <a class="btn p" href="#terkirim">Kirim Pesanan</a>
+                </aside>
+            </div>
+        </div>
+    `,
+
+    terkirim: () => `
+        <div class="pw">
+            ${topbar}
+
+            <div class="ctr">
+                <div class="ok-c">✓</div>
+
+                <h1>Pesanan terkirim!</h1>
+                <p class="sub">
+                    Pesananmu sudah diteruskan ke penjual.
+                </p>
+
+                ${cd(
+                    '',
+                    '',
+                    kv([
+                        ['Nomor pesanan', '#026'],
+                        ['Nama pemesan', 'Budi'],
+                        ['Pengambilan', via + ', 15–20 menit'],
+                        ['Total pembelian', Rp(tot())],
+                    ]) +
+                    A('<a class="bt p" data-reset href="#pembeli">Pesan lagi</a>')
+                )}
+            </div>
+        </div>
+    `,
+
+    detail: () => {
+        document.getElementById('dI').innerHTML = itemsTb();
+    },
+
+    tersimpan: () => {
+        document.getElementById('tS').innerHTML = cd(
+            '',
+            '',
+            kv([
+                ['Nomor pesanan', '#026'],
+                ['Sumber pesanan', source],
+                ['Metode pembayaran', 'Tunai'],
+                ['Status pesanan', 'Diproses'],
+                ['Total pembelian', Rp(tot())],
+                ['Uang diterima', Rp(got)],
+                ['Kembalian', Rp(Math.max(0, got - tot()))],
+            ]) +
+            A(
+                B('Lihat detail pesanan', 'detail'),
+                '<a class="bt p" data-reset href="#kasir">Pesanan baru</a>'
+            )
+        );
+    },
+};
+
+// ==========================================
+// MEMBUAT DAN MEMUAT HALAMAN
+// ==========================================
+
+['konfirmasi', 'pembeli', 'pemesan', 'terkirim'].forEach((k) => {
+    S[k] = '';
 });
-document.addEventListener('input',e=>{if(cur==='konfirmasi'&&e.target.type==='number'){got=+e.target.value||0;document.getElementById('kb').textContent=got>=tot()?Rp(got-tot()):'—'}});
+
+function build() {
+    Object.keys(S).forEach((id) => {
+        if (document.getElementById(id)) return;
+
+        const s = document.createElement('section');
+
+        s.className = 'screen';
+        s.id = id;
+        s.innerHTML = S[id];
+
+        document.body.insertBefore(
+            s,
+            document.querySelector('script:last-of-type')
+        );
+    });
+}
+
+function dyn(id) {
+    cur = id;
+
+    const f = D[id];
+
+    if (!f) return;
+
+    const el = document.getElementById(id);
+
+    if (S[id] === '') {
+        el.innerHTML = f();
+    } else {
+        f();
+    }
+}
+
+// ==========================================
+// EVENT LISTENER KLIK
+// ==========================================
+
+document.addEventListener('click', (e) => {
+    const g = (s) => e.target.closest(s);
+    let t;
+
+    // Dialog konfirmasi
+    if (t = g('[data-dlg]')) {
+        const d = DLG[t.dataset.dlg];
+        const o = document.createElement('div');
+
+        o.className = 'ov';
+
+        o.innerHTML = `
+            <div class="dlg">
+                <h2>${d[0]}</h2>
+                <p class="sub">${d[1]}</p>
+
+                ${A(
+                    '<button class="bt" data-x>Batal</button>',
+                    `<button class="bt p" data-x data-to="${d[3]}">${d[2]}</button>`
+                )}
+            </div>
+        `;
+
+        document.body.append(o);
+        return;
+    }
+
+    // Menutup dialog
+    if (t = g('[data-x]')) {
+        document.querySelector('.ov').remove();
+
+        if (t.dataset.to) {
+            location.hash = t.dataset.to;
+        }
+
+        return;
+    }
+
+    // Memilih metode pembayaran
+    if (t = g('[data-pay]')) {
+        pay = t.dataset.pay;
+        dyn(cur);
+        return;
+    }
+
+    // Memilih cara pengambilan
+    if (t = g('[data-via]')) {
+        via = t.textContent;
+        dyn(cur);
+        return;
+    }
+
+    // Reset pesanan
+    if (g('[data-reset]')) {
+        MENU.forEach((m) => m.qty = 0);
+        render();
+        return;
+    }
+
+    // Pilihan nominal uang tunai
+    if (t = g('.chips .chip')) {
+        if (cur === 'konfirmasi' && !t.dataset.pay) {
+            got = t.textContent === 'Uang pas'
+                ? tot()
+                : parseInt(t.textContent) * 1000;
+
+            dyn(cur);
+        }
+
+        return;
+    }
+
+    // Menyimpan transaksi
+    if (g('[data-go]')) {
+        if (pay === 'Tunai' && got < tot()) {
+            alert('Uang diterima kurang dari total pembelian.');
+        } else {
+            location.hash = pay === 'Tunai'
+                ? 'tersimpan'
+                : 'berhasil';
+        }
+
+        return;
+    }
+
+    // Memperbarui tampilan pembeli
+    if (g('[data-id]') && cur === 'pembeli') {
+        setTimeout(() => dyn('pembeli'), 0);
+    }
+});
+
+// ==========================================
+// EVENT LISTENER INPUT
+// ==========================================
+
+document.addEventListener('input', (e) => {
+    if (cur === 'konfirmasi' && e.target.type === 'number') {
+        got = +e.target.value || 0;
+
+        document.getElementById('kb').textContent =
+            got >= tot() ? Rp(got - tot()) : '—';
+    }
+});

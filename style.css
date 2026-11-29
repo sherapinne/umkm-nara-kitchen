@@ -1,104 +1,1257 @@
-/* 1rem = 10px ukuran desain Figma (lebar 3267px) → skala otomatis mengikuti lebar layar */
-:root{--dark:#2b1d14;--brown:#3d2c20;--cream:#fff8ef;--coral:#e77c5e;--red:#bc3915;--muted:#6b5748;--line:#e9ddd2;--line2:#bbaa9c;--photo:#f8d8c6}
-*{box-sizing:border-box;margin:0;padding:0}
-html{font-size:max(calc(100vw / 326.7),2.9px)}
-body{font:400 4rem/1.3 'DM Sans',sans-serif;background:var(--cream);color:var(--dark);min-height:100vh}
-button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
-button{border:0;background:none}
-h1,h2,.display{font-family:'Bricolage Grotesque',sans-serif;font-weight:700}
-.b{font-weight:700}.screen{display:none;min-height:100vh}.screen.on{display:flex}
-.grad{background:linear-gradient(180deg,#2b1d14 40%,#916243 134%);box-shadow:1.5rem 0 1.5rem rgba(0,0,0,.25)}
-.brand-panel{width:44.3%;flex-direction:column;align-items:center;justify-content:center;gap:5rem}
-.brand-panel img{width:28.8rem;height:28.8rem;box-shadow:1.6rem 1.4rem 1.9rem rgba(0,0,0,.25)}
-.brand-panel h2{font-size:12.8rem;color:#fff;text-shadow:1rem 1rem .5rem rgba(0,0,0,.25)}
-.pane{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.pane h1{font-size:12.8rem;color:var(--brown);margin-bottom:12rem}
-.pill{display:block;width:65.2rem;height:7.2rem;line-height:6.8rem;text-align:center;border:.2rem solid var(--coral);border-radius:6.8rem;font-weight:700;font-size:3.2rem;box-shadow:.7rem 1.1rem 1.05rem rgba(0,0,0,.25);background:#fff;margin-top:6.5rem}
-.pill.fill{background:var(--coral);color:#fff;margin-top:0}
-.pane .or{margin-top:6.5rem;font-weight:700;font-size:3.2rem}.pane .or+.pill{margin-top:7rem;border:0;box-shadow:none;background:none}
-/* login */
-.form{width:104rem}.form h1{font-size:8.8rem;margin:0 0 1.8rem;color:var(--dark);line-height:1.3}
-.form .sub{font-size:4rem;color:var(--muted);margin-bottom:5.6rem}
-.field{margin-bottom:3.6rem}.field label{display:block;font-size:3.4rem;color:var(--muted);margin-bottom:1.8rem}
-.box{display:flex;align-items:center;gap:2.4rem;height:12.8rem;padding:0 4.4rem;background:#fff;border:.2rem solid #e7d9cc;border-radius:2rem}
-.box input{flex:1;border:0;outline:0;background:none;font:inherit;font-size:4rem;min-width:0}
-.box input::placeholder{color:#a08b7b}.box img{width:4.4rem;height:4.4rem}
-.forgot{text-align:right;color:var(--coral);font-weight:700;font-size:3.4rem;margin:-1rem 0 5.6rem}.forgot a{color:inherit}
-.btn{display:flex;align-items:center;justify-content:center;gap:2.4rem;width:100%;height:14rem;border-radius:2.4rem;font-weight:700;font-size:4.4rem}
-.btn.p{background:var(--coral);color:#fff}.btn.g{background:#fff;border:.2rem solid #e0d5cc;color:var(--dark);font-size:4rem}.btn.g img{width:5.2rem}
-.div{display:flex;align-items:center;gap:2.8rem;color:#a08b7b;font-size:3.4rem;margin:3rem 0}.div i{flex:1;height:.2rem;background:#e7d9cc}
-.signup{text-align:center;font-size:3.6rem;color:var(--muted);margin-top:5.6rem}.signup a{color:var(--coral);font-weight:700}
-.form-pane{flex:1;display:flex;align-items:center;justify-content:center}
-/* kasir */
-.side{position:fixed;left:0;top:0;bottom:0;width:52.4rem;padding:8.7rem 0 0}
-.side .logo{display:flex;align-items:center;gap:3.3rem;padding-left:4.4rem;height:10.4rem}
-.side .logo img{width:10.4rem;height:10.4rem}.side .logo span{font:700 4.8rem/1.2 'Bricolage Grotesque',sans-serif;color:#fff;width:25.6rem}
-.side nav{margin:15rem 0 0 4.9rem;width:42.7rem}
-.side nav a{display:flex;align-items:center;gap:4rem;height:9.7rem;padding-left:1.9rem;margin-bottom:1.1rem;border-radius:2.2rem;font-weight:700;font-size:3.6rem;color:var(--cream)}
-.side nav a img{width:4rem;height:4rem}.side nav a.act{background:var(--cream);color:var(--dark)}.side nav a.act img{width:5.1rem;height:5.1rem;margin:0 -.5rem 0 -.2rem}
-.who{position:absolute;left:9.2rem;bottom:5.5rem;width:34rem;height:12.5rem;padding:2.9rem 2.8rem;background:var(--brown);border-radius:2.5rem;color:var(--cream)}
-.who b{display:block;font-size:3.2rem}.who small{font-size:2rem}
-.main{margin-left:52.4rem;margin-right:81.2rem;padding:6rem 0 0 5.6rem;width:calc(100% - 133.6rem)}
-.main h1{font-size:9.6rem;line-height:1.3}.main .sub{font-size:4rem;color:var(--muted);margin:.2rem 0 8.4rem}
-.chips{display:flex;gap:2.4rem;flex-wrap:wrap}
-.chip{height:8.4rem;padding:0 5.2rem;border:.2rem solid var(--line2);border-radius:4.2rem;background:#fff;font-weight:700;font-size:3.4rem}
-.chip.on{background:var(--dark);border-color:var(--dark);color:#fff}
-.menus{display:grid;grid-template-columns:repeat(2,87.5rem);gap:4rem;margin-top:4.6rem}
-.card{position:relative;display:flex;gap:4rem;height:42rem;padding:2.8rem;background:#fff;border:.2rem solid var(--line);border-radius:4rem}
-.card.sel{border:.4rem solid var(--red);padding:2.6rem}
-.photo{position:relative;flex:none;width:30rem;height:36rem;background:var(--photo);border-radius:2.8rem;display:flex;align-items:center;justify-content:center}
-.photo img{width:22rem;height:22rem;object-fit:contain}.card.out .photo img{opacity:.45}
-.badge{position:absolute;top:1.6rem;right:1.6rem;width:6.8rem;height:6.8rem;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:3.8rem;text-align:center;line-height:6.8rem}
-.habis{position:absolute;bottom:3.2rem;left:7rem;width:16rem;height:6rem;border-radius:3rem;background:var(--muted);color:#fff;font-weight:700;font-size:3.2rem;text-align:center;line-height:6rem}
-.info{flex:1;padding-top:1rem}.info h3{font-size:4.4rem;line-height:1.3;font-weight:700;width:47rem}
-.price{position:absolute;left:36.6rem;top:19.2rem;font:700 5.6rem 'Bricolage Grotesque',sans-serif;color:var(--red)}
-.card.out .info h3{color:var(--muted)}.card.out .price{color:#a8988a}
-.act-row{position:absolute;left:36.6rem;top:28.6rem;display:flex;align-items:center}
-.add{width:45.5rem;height:9.2rem;border-radius:2.4rem;background:var(--red);color:#fff;font-weight:700;font-size:3.3rem}.add:disabled{background:var(--line);color:#a8988a;cursor:not-allowed}
-.step{display:flex;align-items:center}.step button{width:9.2rem;height:9.2rem;border-radius:50%;border:.2rem solid var(--line2);background:#fff;font-weight:700;font-size:5.5rem;line-height:8rem}
-.step button.plus{background:var(--dark);color:#fff;border-color:var(--dark)}.step span{width:10.1rem;text-align:center;font-weight:700;font-size:5.5rem}
-.note{font-size:3.2rem;color:var(--muted);margin-top:3.6rem}
-.cart{position:fixed;right:0;top:0;bottom:0;width:81.2rem;padding:5.6rem 6rem 4rem;background:#fff;border-left:.2rem solid var(--line);display:flex;flex-direction:column}
-.cart h2{font-size:6.4rem;margin-bottom:6.4rem}.cart .lbl{font-weight:700;font-size:3.2rem;color:var(--muted);margin-bottom:2rem}
-.src{display:flex;gap:2.4rem;padding-bottom:3.3rem;border-bottom:.2rem solid var(--line)}
-.src button{height:7.2rem;padding:0 4.5rem;border:.2rem solid var(--line2);border-radius:3.6rem;background:#fff;font-weight:700;font-size:2.9rem}.src button.on{background:#fbdccf;border-color:var(--red)}
-.items{flex:1;overflow:auto}.it{display:flex;align-items:center;gap:2rem;padding:3rem 0;border-bottom:.2rem solid var(--line)}
-.it .n{flex:1}.it b{display:block;font-size:3.8rem;line-height:1.3;max-width:38rem}.it small{font-size:3rem;color:var(--muted)}
-.it .step button{width:6.4rem;height:6.4rem;font-size:3.8rem;line-height:5.4rem}.it .step span{width:7rem;font-size:3.8rem}
-.it .del{width:4rem;margin-left:2rem}.it .del img{width:4rem}
-.empty{padding-top:6rem;text-align:center;color:var(--muted);font-size:3.4rem}
-.sum{background:#fff0e3;border-radius:2.8rem;padding:3rem 3.2rem;margin:3rem 0 3rem}
-.sum div{display:flex;justify-content:space-between;align-items:center}.sum .r{padding-bottom:2.8rem;border-bottom:.2rem solid var(--line);font-size:3.4rem;color:var(--muted)}.sum .r b{color:var(--dark);font-size:3.6rem}
-.sum .t{padding-top:2.4rem}.sum .t span{font-weight:700;font-size:3.8rem}.sum .t b{font:700 6rem 'Bricolage Grotesque',sans-serif;color:var(--red)}
-.cta{height:10.4rem;border-radius:2.4rem;font-weight:700;font-size:3.7rem;margin-top:2rem}.cta.p{background:var(--red);color:#fff}.cta.o{background:#fff;border:.2rem solid var(--line2)}.cta:disabled{opacity:.45}
-/* ===== layar tambahan ===== */
-.screen.on{display:flex}.pg{margin-left:52.4rem;width:calc(100% - 52.4rem);padding:6rem 6rem 8rem 5.6rem}
-.pg h1,.pw h1{font-size:9.6rem;line-height:1.3}.pg .sub,.pw .sub{font-size:4rem;color:var(--muted);margin:.2rem 0 4rem}
-.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:4rem}.hd>.ac{margin:0}
-.g{display:grid;grid-template-columns:1.7fr 1fr;gap:5rem;margin-top:4rem}.col{display:flex;flex-direction:column;gap:4rem}
-.cd{background:#fff;border:.2rem solid var(--line);border-radius:4rem;padding:5rem}.cd.mt{margin-top:4rem}
-.cd h3{font:700 5rem 'Bricolage Grotesque',sans-serif}.cd .s,.s{font-size:3.2rem;color:var(--muted);margin:.6rem 0 3.4rem}
-.tb{width:100%;border-collapse:collapse;font-size:3.4rem}.tb th{text-align:left;color:var(--muted);padding:2rem 1rem;border-bottom:.2rem solid var(--line2)}
-.tb td{padding:2.4rem 1rem;border-bottom:.2rem solid var(--line);vertical-align:top}.tb small,.kv small{color:var(--muted);font-size:2.8rem}
-.st{display:inline-block;padding:.8rem 2.4rem;border-radius:3rem;font-weight:700;font-size:3rem;background:var(--line);color:var(--muted)}
-.st.ok{background:#dcefd9;color:#2f6b2a}.st.pr{background:#fbdccf;color:var(--red)}
-.kv{display:flex;justify-content:space-between;gap:3rem;padding:2.2rem 0;border-bottom:.2rem solid var(--line);font-size:3.4rem}.kv span{color:var(--muted)}.kv b{text-align:right}
-.lk{color:var(--coral);font-weight:700;font-size:3.4rem}.lbl{font-weight:700;font-size:3.2rem;color:var(--muted);margin:3rem 0 1.6rem}
-.ac{display:flex;justify-content:flex-end;gap:3rem;margin-top:5rem}
-.bt{display:inline-flex;align-items:center;justify-content:center;height:9.6rem;padding:0 6rem;border-radius:2.4rem;font-weight:700;font-size:3.4rem;border:.2rem solid var(--line2);background:#fff;color:var(--dark)}
-.bt.p{background:var(--red);border-color:var(--red);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4rem;margin:4rem 0}.stat{background:#fff;border:.2rem solid var(--line);border-radius:3.2rem;padding:4rem}
-.stat small{display:block;color:var(--muted);font-size:3.2rem}.stat b{font:700 6.4rem 'Bricolage Grotesque',sans-serif;color:var(--red)}
-.br{display:flex;align-items:center;gap:3rem;margin:2.6rem 0;font-size:3.4rem}.br span{width:26rem}.br i{display:block;height:4rem;border-radius:2rem;background:var(--coral)}
-.row{display:block;padding:2.4rem 0;border-bottom:.2rem solid var(--line);font-weight:700;font-size:3.6rem}.row small{display:block;font-weight:400;color:var(--muted);font-size:3rem}
-.ta{height:auto;padding:2.4rem 4.4rem}.ta textarea{width:100%;min-height:18rem;border:0;outline:0;background:none;font:inherit;font-size:4rem;resize:vertical}
-.up{border:.4rem dashed var(--line2);border-radius:3rem;padding:6rem;text-align:center;font-size:3.4rem;color:var(--muted);margin-bottom:3rem}
-.otp{display:flex;gap:2rem;margin-bottom:5rem}.otp input{flex:1;min-width:0;height:14rem;border:.2rem solid #e7d9cc;border-radius:2rem;text-align:center;font:700 6rem 'Bricolage Grotesque',sans-serif}
-.ctr{text-align:center;max-width:150rem;margin:0 auto}.ctr .kv{text-align:left}
-.ok-c{width:20rem;height:20rem;border-radius:50%;background:#dcefd9;color:#2f6b2a;font-size:12rem;text-align:center;line-height:20rem;margin:6rem auto 4rem}
-.qr{width:50rem;height:50rem;margin:4rem auto;border:2rem solid var(--dark);border-radius:3rem;background:repeating-conic-gradient(var(--dark) 0 25%,#fff 0 50%) 0 0/5rem 5rem}
-.ov{position:fixed;inset:0;background:rgba(43,29,20,.55);display:flex;align-items:center;justify-content:center;z-index:9}.dlg{background:#fff;border-radius:4rem;padding:6rem;width:110rem}.dlg h2{font-size:6.4rem}.dlg .sub{margin-bottom:0}
-.pw{flex:1}.tp{display:flex;justify-content:space-between;align-items:center;height:18rem;padding:0 15rem;background:var(--dark);color:#fff}.tp b{font:700 6rem 'Bricolage Grotesque',sans-serif}.tp span{font-size:3.4rem}
-.pb{display:flex;gap:6rem;padding:6rem 15rem;align-items:flex-start}.pb>main{flex:1}.cartp{width:73.7rem;position:sticky;top:4rem}.cartp .btn{margin-top:4rem}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;margin-top:4.6rem}.pc{position:relative;background:#fff;border:.2rem solid var(--line);border-radius:4rem;padding:3rem}.pc.out{opacity:.6}
-.pc .photo{width:100%;height:36rem;margin-bottom:3rem}.pc h3{font-size:4.2rem}.pc p{font-size:3.2rem;color:var(--muted);margin:1rem 0 2rem}.price2{display:block;font:700 5.4rem 'Bricolage Grotesque',sans-serif;color:var(--red);margin-bottom:2.4rem}.pc .add{width:100%}
+
+/* =========================================
+   1. ROOT VARIABLES & RESET
+========================================= */
+
+:root {
+    --dark: #2b1d14;
+    --brown: #3d2c20;
+    --cream: #fff8ef;
+    --coral: #e77c5e;
+    --red: #bc3915;
+    --muted: #6b5748;
+    --line: #e9ddd2;
+    --line2: #bbaa9c;
+    --photo: #f8d8c6;
+}
+
+/* Reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* =========================================
+   2. GLOBAL STYLING
+========================================= */
+
+html {
+    font-size: max(calc(100vw / 326.7), 2.9px);
+}
+
+body {
+    font: 400 4rem/1.3 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+}
+
+button,
+a {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+button {
+    border: 0;
+    background: none;
+}
+
+h1,
+h2,
+.display {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 700;
+}
+
+.b {
+    font-weight: 700;
+}
+
+/* Screen */
+.screen {
+    display: none;
+    min-height: 100vh;
+}
+
+.screen.on {
+    display: flex;
+}
+
+/* Gradient */
+.grad {
+    background: linear-gradient(
+        180deg,
+        #2b1d14 40%,
+        #916243 134%
+    );
+
+    box-shadow: 1.5rem 0 1.5rem rgba(0, 0, 0, .25);
+}
+
+/* =========================================
+   3. HALAMAN PILIH ROLE
+========================================= */
+
+.brand-panel {
+    width: 44.3%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5rem;
+}
+
+.brand-panel img {
+    width: 28.8rem;
+    height: 28.8rem;
+    box-shadow: 1.6rem 1.4rem 1.9rem rgba(0, 0, 0, .25);
+}
+
+.brand-panel h2 {
+    font-size: 12.8rem;
+    color: #fff;
+    text-shadow: 1rem 1rem .5rem rgba(0, 0, 0, .25);
+}
+
+.pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.pane h1 {
+    font-size: 12.8rem;
+    color: var(--brown);
+    margin-bottom: 12rem;
+}
+
+/* Tombol pilihan role */
+.pill {
+    display: block;
+    width: 65.2rem;
+    height: 7.2rem;
+    line-height: 6.8rem;
+    text-align: center;
+    border: .2rem solid var(--coral);
+    border-radius: 6.8rem;
+    font-weight: 700;
+    font-size: 3.2rem;
+    box-shadow: .7rem 1.1rem 1.05rem rgba(0, 0, 0, .25);
+    background: #fff;
+    margin-top: 6.5rem;
+}
+
+.pill.fill {
+    background: var(--coral);
+    color: #fff;
+    margin-top: 0;
+}
+
+.pane .or {
+    margin-top: 6.5rem;
+    font-weight: 700;
+    font-size: 3.2rem;
+}
+
+.pane .or + .pill {
+    margin-top: 7rem;
+    border: 0;
+    box-shadow: none;
+    background: none;
+}
+
+/* =========================================
+   4. HALAMAN LOGIN
+========================================= */
+
+.form {
+    width: 104rem;
+}
+
+.form h1 {
+    font-size: 8.8rem;
+    margin: 0 0 1.8rem;
+    color: var(--dark);
+    line-height: 1.3;
+}
+
+.form .sub {
+    font-size: 4rem;
+    color: var(--muted);
+    margin-bottom: 5.6rem;
+}
+
+/* Form field */
+.field {
+    margin-bottom: 3.6rem;
+}
+
+.field label {
+    display: block;
+    font-size: 3.4rem;
+    color: var(--muted);
+    margin-bottom: 1.8rem;
+}
+
+.box {
+    display: flex;
+    align-items: center;
+    gap: 2.4rem;
+    height: 12.8rem;
+    padding: 0 4.4rem;
+    background: #fff;
+    border: .2rem solid #e7d9cc;
+    border-radius: 2rem;
+}
+
+.box input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: none;
+    font: inherit;
+    font-size: 4rem;
+    min-width: 0;
+}
+
+.box input::placeholder {
+    color: #a08b7b;
+}
+
+.box img {
+    width: 4.4rem;
+    height: 4.4rem;
+}
+
+/* Forgot password */
+.forgot {
+    text-align: right;
+    color: var(--coral);
+    font-weight: 700;
+    font-size: 3.4rem;
+    margin: -1rem 0 5.6rem;
+}
+
+.forgot a {
+    color: inherit;
+}
+
+/* Button */
+.btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.4rem;
+    width: 100%;
+    height: 14rem;
+    border-radius: 2.4rem;
+    font-weight: 700;
+    font-size: 4.4rem;
+}
+
+.btn.p {
+    background: var(--coral);
+    color: #fff;
+}
+
+.btn.g {
+    background: #fff;
+    border: .2rem solid #e0d5cc;
+    color: var(--dark);
+    font-size: 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.btn.g img {
+    width: 5.2rem;
+    height: 5.2rem;
+    flex-shrink: 0;
+}
+
+/* Divider */
+.div {
+    display: flex;
+    align-items: center;
+    gap: 2.8rem;
+    color: #a08b7b;
+    font-size: 3.4rem;
+    margin: 3rem 0;
+}
+
+.div i {
+    flex: 1;
+    height: .2rem;
+    background: #e7d9cc;
+}
+
+/* Signup */
+.signup {
+    text-align: center;
+    font-size: 3.6rem;
+    color: var(--muted);
+    margin-top: 5.6rem;
+}
+
+.signup a {
+    color: var(--coral);
+    font-weight: 700;
+}
+
+.form-pane {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =========================================
+   5. SIDEBAR
+========================================= */
+
+.side {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 52.4rem;
+    padding: 8.7rem 0 0;
+}
+
+/* Logo sidebar */
+.side .logo {
+    display: flex;
+    align-items: center;
+    gap: 3.3rem;
+    padding-left: 4.4rem;
+    height: 10.4rem;
+}
+
+.side .logo img {
+    width: 10.4rem;
+    height: 10.4rem;
+}
+
+.side .logo span {
+    font: 700 4.8rem/1.2 'Bricolage Grotesque', sans-serif;
+    color: #fff;
+    width: 25.6rem;
+}
+
+/* Navigasi sidebar */
+.side nav {
+    margin: 15rem 0 0 4.9rem;
+    width: 42.7rem;
+}
+
+.side nav a {
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+    height: 9.7rem;
+    padding-left: 1.9rem;
+    margin-bottom: 1.1rem;
+    border-radius: 2.2rem;
+    font-weight: 700;
+    font-size: 3.6rem;
+    color: var(--cream);
+}
+
+.side nav a img {
+    width: 4rem;
+    height: 4rem;
+}
+
+.side nav a.act {
+    background: var(--cream);
+    color: var(--dark);
+}
+
+.side nav a.act img {
+    width: 5.1rem;
+    height: 5.1rem;
+    margin: 0 -.5rem 0 -.2rem;
+}
+
+/* Informasi akun */
+.who {
+    position: absolute;
+    left: 9.2rem;
+    bottom: 5.5rem;
+    width: 34rem;
+    padding: 2.2rem 2.8rem;
+    background: var(--brown);
+    border-radius: 2.5rem;
+    color: var(--cream);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.who:hover {
+    background: #4d3728;
+}
+
+.who b {
+    display: block;
+    font-size: 3.2rem;
+    line-height: 1.2;
+}
+
+.who small {
+    font-size: 2rem;
+    line-height: 1.2;
+    opacity: .85;
+}
+
+.who .exit-hint {
+    font-size: 1.6rem;
+    color: var(--coral);
+    font-weight: 700;
+    margin-top: .4rem;
+}
+
+/* =========================================
+   6. HALAMAN KASIR - MAIN CONTENT
+========================================= */
+
+.main {
+    margin-left: 52.4rem;
+    margin-right: 81.2rem;
+    padding: 6rem 0 0 5.6rem;
+    width: calc(100% - 133.6rem);
+}
+
+.main h1 {
+    font-size: 9.6rem;
+    line-height: 1.3;
+}
+
+.main .sub {
+    font-size: 4rem;
+    color: var(--muted);
+    margin: .2rem 0 8.4rem;
+}
+
+/* Kategori menu */
+.chips {
+    display: flex;
+    gap: 2.4rem;
+    flex-wrap: wrap;
+}
+
+.chip {
+    height: 8.4rem;
+    padding: 0 5.2rem;
+    border: .2rem solid var(--line2);
+    border-radius: 4.2rem;
+    background: #fff;
+    font-weight: 700;
+    font-size: 3.4rem;
+}
+
+.chip.on {
+    background: var(--dark);
+    border-color: var(--dark);
+    color: #fff;
+}
+
+/* Daftar menu */
+.menus {
+    display: grid;
+    grid-template-columns: repeat(2, 87.5rem);
+    gap: 4rem;
+    margin-top: 4.6rem;
+}
+
+/* Kartu menu */
+.card {
+    position: relative;
+    display: flex;
+    gap: 4rem;
+    height: 42rem;
+    padding: 2.8rem;
+    background: #fff;
+    border: .2rem solid var(--line);
+    border-radius: 4rem;
+}
+
+.card.sel {
+    border: .4rem solid var(--red);
+    padding: 2.6rem;
+}
+
+/* Foto menu */
+.photo {
+    position: relative;
+    flex: none;
+    width: 30rem;
+    height: 36rem;
+    background: var(--photo);
+    border-radius: 2.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.photo img {
+    width: 22rem;
+    height: 22rem;
+    object-fit: contain;
+}
+
+.card.out .photo img {
+    opacity: .45;
+}
+
+/* Badge jumlah */
+.badge {
+    position: absolute;
+    top: 1.6rem;
+    right: 1.6rem;
+    width: 6.8rem;
+    height: 6.8rem;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    font-weight: 700;
+    font-size: 3.8rem;
+    text-align: center;
+    line-height: 6.8rem;
+}
+
+/* Status habis */
+.habis {
+    position: absolute;
+    bottom: 3.2rem;
+    left: 7rem;
+    width: 16rem;
+    height: 6rem;
+    border-radius: 3rem;
+    background: var(--muted);
+    color: #fff;
+    font-weight: 700;
+    font-size: 3.2rem;
+    text-align: center;
+    line-height: 6rem;
+}
+
+/* Informasi menu */
+.info {
+    flex: 1;
+    padding-top: 1rem;
+}
+
+.info h3 {
+    font-size: 4.4rem;
+    line-height: 1.3;
+    font-weight: 700;
+    width: 47rem;
+}
+
+/* Harga */
+.price {
+    position: absolute;
+    left: 36.6rem;
+    top: 19.2rem;
+    font: 700 5.6rem 'Bricolage Grotesque', sans-serif;
+    color: var(--red);
+}
+
+.card.out .info h3 {
+    color: var(--muted);
+}
+
+.card.out .price {
+    color: #a8988a;
+}
+
+/* Tombol tambah dan kuantitas */
+.act-row {
+    position: absolute;
+    left: 36.6rem;
+    top: 28.6rem;
+    display: flex;
+    align-items: center;
+}
+
+.add {
+    width: 45.5rem;
+    height: 9.2rem;
+    border-radius: 2.4rem;
+    background: var(--red);
+    color: #fff;
+    font-weight: 700;
+    font-size: 3.3rem;
+}
+
+.add:disabled {
+    background: var(--line);
+    color: #a8988a;
+    cursor: not-allowed;
+}
+
+/* Stepper */
+.step {
+    display: flex;
+    align-items: center;
+}
+
+.step button {
+    width: 9.2rem;
+    height: 9.2rem;
+    border-radius: 50%;
+    border: .2rem solid var(--line2);
+    background: #fff;
+    font-weight: 700;
+    font-size: 5.5rem;
+    line-height: 8rem;
+}
+
+.step button.plus {
+    background: var(--dark);
+    color: #fff;
+    border-color: var(--dark);
+}
+
+.step span {
+    width: 10.1rem;
+    text-align: center;
+    font-weight: 700;
+    font-size: 5.5rem;
+}
+
+/* Catatan menu */
+.note {
+    font-size: 3.2rem;
+    color: var(--muted);
+    margin-top: 3.6rem;
+}
+
+/* =========================================
+   7. KERANJANG PESANAN
+========================================= */
+
+.cart {
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 81.2rem;
+    padding: 5.6rem 6rem 4rem;
+    background: #fff;
+    border-left: .2rem solid var(--line);
+    display: flex;
+    flex-direction: column;
+}
+
+.cart h2 {
+    font-size: 6.4rem;
+    margin-bottom: 6.4rem;
+}
+
+.cart .lbl {
+    font-weight: 700;
+    font-size: 3.2rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+}
+
+/* Sumber pesanan */
+.src {
+    display: flex;
+    gap: 2.4rem;
+    padding-bottom: 3.3rem;
+    border-bottom: .2rem solid var(--line);
+}
+
+.src button {
+    height: 7.2rem;
+    padding: 0 4.5rem;
+    border: .2rem solid var(--line2);
+    border-radius: 3.6rem;
+    background: #fff;
+    font-weight: 700;
+    font-size: 2.9rem;
+}
+
+.src button.on {
+    background: #fbdccf;
+    border-color: var(--red);
+}
+
+/* Item pesanan */
+.items {
+    flex: 1;
+    overflow: auto;
+}
+
+.it {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 3rem 0;
+    border-bottom: .2rem solid var(--line);
+}
+
+.it .n {
+    flex: 1;
+}
+
+.it b {
+    display: block;
+    font-size: 3.8rem;
+    line-height: 1.3;
+    max-width: 38rem;
+}
+
+.it small {
+    font-size: 3rem;
+    color: var(--muted);
+}
+
+.it .step button {
+    width: 6.4rem;
+    height: 6.4rem;
+    font-size: 3.8rem;
+    line-height: 5.4rem;
+}
+
+.it .step span {
+    width: 7rem;
+    font-size: 3.8rem;
+}
+
+/* Tombol hapus */
+.it .del {
+    width: 4rem;
+    margin-left: 2rem;
+}
+
+.it .del img {
+    width: 4rem;
+}
+
+/* Empty state */
+.empty {
+    padding-top: 6rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 3.4rem;
+}
+
+/* Ringkasan pesanan */
+.sum {
+    background: #fff0e3;
+    border-radius: 2.8rem;
+    padding: 3rem 3.2rem;
+    margin: 3rem 0 3rem;
+}
+
+.sum div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sum .r {
+    padding-bottom: 2.8rem;
+    border-bottom: .2rem solid var(--line);
+    font-size: 3.4rem;
+    color: var(--muted);
+}
+
+.sum .r b {
+    color: var(--dark);
+    font-size: 3.6rem;
+}
+
+.sum .t {
+    padding-top: 2.4rem;
+}
+
+.sum .t span {
+    font-weight: 700;
+    font-size: 3.8rem;
+}
+
+.sum .t b {
+    font: 700 6rem 'Bricolage Grotesque', sans-serif;
+    color: var(--red);
+}
+
+/* Tombol transaksi */
+.cta {
+    height: 10.4rem;
+    border-radius: 2.4rem;
+    font-weight: 700;
+    font-size: 3.7rem;
+    margin-top: 2rem;
+}
+
+.cta.p {
+    background: var(--red);
+    color: #fff;
+}
+
+.cta.o {
+    background: #fff;
+    border: .2rem solid var(--line2);
+}
+
+.cta:disabled {
+    opacity: .45;
+}
+
+/* =========================================
+   8. HALAMAN TAMBAHAN
+========================================= */
+
+/* Layout halaman */
+.screen.on {
+    display: flex;
+}
+
+.pg {
+    margin-left: 52.4rem;
+    width: calc(100% - 52.4rem);
+    padding: 6rem 6rem 8rem 5.6rem;
+}
+
+.pg h1,
+.pw h1 {
+    font-size: 9.6rem;
+    line-height: 1.3;
+}
+
+.pg .sub,
+.pw .sub {
+    font-size: 4rem;
+    color: var(--muted);
+    margin: .2rem 0 4rem;
+}
+
+/* Header halaman */
+.hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 4rem;
+}
+
+.hd > .ac {
+    margin: 0;
+}
+
+/* Grid dan kolom */
+.g {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 5rem;
+    margin-top: 4rem;
+}
+
+.col {
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+}
+
+/* Card */
+.cd {
+    background: #fff;
+    border: .2rem solid var(--line);
+    border-radius: 4rem;
+    padding: 5rem;
+}
+
+.cd.mt {
+    margin-top: 4rem;
+}
+
+.cd h3 {
+    font: 700 5rem 'Bricolage Grotesque', sans-serif;
+}
+
+.cd .s,
+.s {
+    font-size: 3.2rem;
+    color: var(--muted);
+    margin: .6rem 0 3.4rem;
+}
+
+/* Tabel */
+.tb {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 3.4rem;
+}
+
+.tb th {
+    text-align: left;
+    color: var(--muted);
+    padding: 2rem 1rem;
+    border-bottom: .2rem solid var(--line2);
+}
+
+.tb td {
+    padding: 2.4rem 1rem;
+    border-bottom: .2rem solid var(--line);
+    vertical-align: top;
+}
+
+.tb small,
+.kv small {
+    color: var(--muted);
+    font-size: 2.8rem;
+}
+
+/* Status */
+.st {
+    display: inline-block;
+    padding: .8rem 2.4rem;
+    border-radius: 3rem;
+    font-weight: 700;
+    font-size: 3rem;
+    background: var(--line);
+    color: var(--muted);
+}
+
+.st.ok {
+    background: #dcefd9;
+    color: #2f6b2a;
+}
+
+.st.pr {
+    background: #fbdccf;
+    color: var(--red);
+}
+
+/* Key-value */
+.kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: 2.2rem 0;
+    border-bottom: .2rem solid var(--line);
+    font-size: 3.4rem;
+}
+
+.kv span {
+    color: var(--muted);
+}
+
+.kv b {
+    text-align: right;
+}
+
+/* Link */
+.lk {
+    color: var(--coral);
+    font-weight: 700;
+    font-size: 3.4rem;
+}
+
+/* Label */
+.lbl {
+    font-weight: 700;
+    font-size: 3.2rem;
+    color: var(--muted);
+    margin: 3rem 0 1.6rem;
+}
+
+/* Action buttons */
+.ac {
+    display: flex;
+    justify-content: flex-end;
+    gap: 3rem;
+    margin-top: 5rem;
+}
+
+.bt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 9.6rem;
+    padding: 0 6rem;
+    border-radius: 2.4rem;
+    font-weight: 700;
+    font-size: 3.4rem;
+    border: .2rem solid var(--line2);
+    background: #fff;
+    color: var(--dark);
+}
+
+.bt.p {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+}
+
+/* Statistik */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4rem;
+    margin: 4rem 0;
+}
+
+.stat {
+    background: #fff;
+    border: .2rem solid var(--line);
+    border-radius: 3.2rem;
+    padding: 4rem;
+}
+
+.stat small {
+    display: block;
+    color: var(--muted);
+    font-size: 3.2rem;
+}
+
+.stat b {
+    font: 700 6.4rem 'Bricolage Grotesque', sans-serif;
+    color: var(--red);
+}
+
+/* Bar */
+.br {
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+    margin: 2.6rem 0;
+    font-size: 3.4rem;
+}
+
+.br span {
+    width: 26rem;
+}
+
+.br i {
+    display: block;
+    height: 4rem;
+    border-radius: 2rem;
+    background: var(--coral);
+}
+
+/* Row */
+.row {
+    display: block;
+    padding: 2.4rem 0;
+    border-bottom: .2rem solid var(--line);
+    font-weight: 700;
+    font-size: 3.6rem;
+}
+
+.row small {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 3rem;
+}
+
+/* Textarea */
+.ta {
+    height: auto;
+    padding: 2.4rem 4.4rem;
+}
+
+.ta textarea {
+    width: 100%;
+    min-height: 18rem;
+    border: 0;
+    outline: 0;
+    background: none;
+    font: inherit;
+    font-size: 4rem;
+    resize: vertical;
+}
+
+/* Upload */
+.up {
+    border: .4rem dashed var(--line2);
+    border-radius: 3rem;
+    padding: 6rem;
+    text-align: center;
+    font-size: 3.4rem;
+    color: var(--muted);
+    margin-bottom: 3rem;
+}
+
+/* OTP */
+.otp {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 5rem;
+}
+
+.otp input {
+    flex: 1;
+    min-width: 0;
+    height: 14rem;
+    border: .2rem solid #e7d9cc;
+    border-radius: 2rem;
+    text-align: center;
+    font: 700 6rem 'Bricolage Grotesque', sans-serif;
+}
+
+/* Center layout */
+.ctr {
+    text-align: center;
+    max-width: 150rem;
+    margin: 0 auto;
+}
+
+.ctr .kv {
+    text-align: left;
+}
+
+/* Success icon */
+.ok-c {
+    width: 20rem;
+    height: 20rem;
+    border-radius: 50%;
+    background: #dcefd9;
+    color: #2f6b2a;
+    font-size: 12rem;
+    text-align: center;
+    line-height: 20rem;
+    margin: 6rem auto 4rem;
+}
+
+/* QR Code */
+.qr {
+    width: 50rem;
+    height: 50rem;
+    margin: 4rem auto;
+    border: 2rem solid var(--dark);
+    border-radius: 3rem;
+    background: #fff url('assets/qris-dummy.svg') center/contain no-repeat;
+    box-shadow: 0 1rem 3rem rgba(43, 29, 20, .15);
+}
+
+/* =========================================
+   9. MODAL / DIALOG
+========================================= */
+
+.ov {
+    position: fixed;
+    inset: 0;
+    background: rgba(43, 29, 20, .55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9;
+}
+
+.dlg {
+    background: #fff;
+    border-radius: 4rem;
+    padding: 6rem;
+    width: 110rem;
+}
+
+.dlg h2 {
+    font-size: 6.4rem;
+}
+
+.dlg .sub {
+    margin-bottom: 0;
+}
+
+/* =========================================
+   10. HALAMAN PEMBELI
+========================================= */
+
+.pw {
+    flex: 1;
+}
+
+.tp {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 18rem;
+    padding: 0 15rem;
+    background: var(--dark);
+    color: #fff;
+}
+
+.tp b {
+    font: 700 6rem 'Bricolage Grotesque', sans-serif;
+}
+
+.tp span {
+    font-size: 3.4rem;
+}
+
+/* Layout pembeli */
+.pb {
+    display: flex;
+    gap: 6rem;
+    padding: 6rem 15rem;
+    align-items: flex-start;
+}
+
+.pb > main {
+    flex: 1;
+}
+
+/* Keranjang pembeli */
+.cartp {
+    width: 73.7rem;
+    position: sticky;
+    top: 4rem;
+}
+
+.cartp .btn {
+    margin-top: 4rem;
+}
+
+/* Grid produk pembeli */
+.pgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-top: 4.6rem;
+}
+
+/* Card produk pembeli */
+.pc {
+    position: relative;
+    background: #fff;
+    border: .2rem solid var(--line);
+    border-radius: 4rem;
+    padding: 3rem;
+}
+
+.pc.out {
+    opacity: .6;
+}
+
+.pc .photo {
+    width: 100%;
+    height: 36rem;
+    margin-bottom: 3rem;
+}
+
+.pc h3 {
+    font-size: 4.2rem;
+}
+
+.pc p {
+    font-size: 3.2rem;
+    color: var(--muted);
+    margin: 1rem 0 2rem;
+}
+
+.price2 {
+    display: block;
+    font: 700 5.4rem 'Bricolage Grotesque', sans-serif;
+    color: var(--red);
+    margin-bottom: 2.4rem;
+}
+
+.pc .add {
+    width: 100%;
+}

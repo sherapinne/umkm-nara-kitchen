@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Laporan Harian - Nara's Kitchen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=DM+Sans:opsz,wght@9..40,400;9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+
+<section class="screen on">
+  <!-- SIDEBAR FIGMA -->
+  <aside class="side grad">
+    <div class="logo">
+      <img src="../../assets/logo.png" alt="">
+      <span>Nara's Kitchen</span>
+    </div>
+    <nav>
+      <a href="../kasir/index.html"><img src="../../assets/nav-kasir.png" alt="">Kasir</a>
+      <a href="riwayat-pesanan.html"><img src="../../assets/nav-riwayat.png" alt="">Riwayat pesanan</a>
+      <a class="act" href="laporan.html"><img src="../../assets/nav-laporan.png" alt="">Laporan harian</a>
+      <a href="kelola-menu.html"><img src="../../assets/nav-menu.png" alt="">Kelola menu</a>
+      <a href="stok-bahan.html"><img src="../../assets/nav-stok.png" alt="">Stok Bahan</a>
+      <a href="profil.html"><img src="../../assets/nav-profil.svg" alt="">Profil</a>
+    </nav>
+    <a href="../../index.html" class="who" title="Klik untuk keluar / ganti akun">
+      <b>Admin</b>
+      <small>Anda masuk sebagai admin</small>
+      <span class="exit-hint">Keluar akun &rarr;</span>
+    </a>
+  </aside>
+
+  <!-- KONTEN LAPORAN FIGMA -->
+  <main class="pg">
+    <div class="hd">
+      <div>
+        <h1>Laporan Harian</h1>
+        <p class="sub">21 November 2026 - data contoh</p>
+      </div>
+      <a class="bt p" href="#" onclick="alert('Laporan diunduh.')">Unduh laporan</a>
+    </div>
+
+    <!-- STATS KOTAK -->
+    <div class="stats">
+      <div class="stat"><small>Total Penjualan</small><b>Rp 1.045.000</b></div>
+      <div class="stat"><small>Jumlah Pesanan</small><b>25</b></div>
+      <div class="stat"><small>Menu Terlaris</small><b>Geprek</b></div>
+      <div class="stat"><small>Terjual</small><b>80 porsi</b></div>
+    </div>
+
+    <!-- GRID GRAFIK & TABEL -->
+    <div class="g">
+      <div>
+        <section class="cd">
+          <h3>Porsi terjual per menu</h3>
+          <p class="s">Distribusi porsi penjualan hari ini.</p>
+          <div class="br"><span>Geprek</span><i style="width:48%"></i><b>80</b></div>
+          <div class="br"><span>Karaage</span><i style="width:18%"></i><b>30</b></div>
+          <div class="br"><span>Katsu</span><i style="width:6%"></i><b>10</b></div>
+        </section>
+
+        <section class="cd mt">
+          <h3>Riwayat Transaksi</h3>
+          <p class="s">Transaksi terkini.</p>
+          <table class="tb">
+            <tr><th>Jam</th><th>Total</th><th>Pesanan</th><th>Sumber</th></tr>
+            <tr><td>14.20</td><td>Rp 32.000</td><td>1x Ayam Geprek, 2x Kulit Ayam</td><td>Outlet</td></tr>
+            <tr><td>13.52</td><td>Rp 59.000</td><td>2x Katsu, 1x Karaage</td><td>WhatsApp</td></tr>
+          </table>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="cd">
+          <h3>Pesanan per sumber</h3>
+          <p class="s">Perbandingan jalur pemesanan.</p>
+          <div class="br"><span>Outlet</span><i style="width:42%"></i><b>70%</b></div>
+          <div class="br"><span>WhatsApp</span><i style="width:18%"></i><b>30%</b></div>
+          <div class="br"><span>ShopeeFood</span><i style="width:6%"></i><b>10%</b></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</section>
+
+</body>
+</html>

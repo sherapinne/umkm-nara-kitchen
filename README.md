@@ -47,7 +47,6 @@ Database (Opsional/Tahap Lanjut): SQLite / PostgreSQL / MySQL.
 ---
 
 📁 Rencana Struktur Proyek
-text
 ├── frontend/ (atau web/)
 │   ├── index.html        # Halaman Profil UMKM / Landing Page
 │   ├── kasir.html        # Halaman Transaksi Kasir (POS)
@@ -77,9 +76,9 @@ text
    ```
 
 3. **Jalankan web server lokal** (atau gunakan ekstensi *Live Server* di VS Code):
-   - Menggunakan Python:
+   - Menggunakan Golang:
      ```bash
-     python -m http.server 8000
+     go run main.go
      ```
    - Lalu buka browser dan kunjungi `http://localhost:8000`
 
