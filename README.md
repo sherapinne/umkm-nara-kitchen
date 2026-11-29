@@ -35,9 +35,32 @@ UMKM kuliner sering menghadapi kendala pencatatan manual, risiko kesalahan pesan
 ---
 
 ## 🛠️ Teknologi yang Digunakan
-- **Frontend**: HTML5, CSS3 (Modern Flexbox & Grid), JavaScript (Vanilla JS)
-- **Desain & UI**: Bricolage Grotesque & DM Sans Typography
-- **Tools**: Git & GitHub
+Frontend
+HTML5 & CSS3
+Bootstrap 5: Desain UI modern, komponen siap pakai, dan layout responsif (mobile & desktop).
+JavaScript (Vanilla / Modern JS): Interaktivitas keranjang belanja, manipulasi DOM, dan konsumsi API.
+Backend
+Golang (Go): Web server dan RESTful API service (ringan, performa tinggi, dan mudah di-deploy).
+Standard Library / Router: net/http (atau framework ringan seperti Chi / Gin).
+Database (Opsional/Tahap Lanjut): SQLite / PostgreSQL / MySQL.
+
+---
+
+📁 Rencana Struktur Proyek
+text
+├── frontend/ (atau web/)
+│   ├── index.html        # Halaman Profil UMKM / Landing Page
+│   ├── kasir.html        # Halaman Transaksi Kasir (POS)
+│   ├── kelola-menu.html  # Halaman Manajemen Menu & Stok
+│   ├── laporan.html      # Halaman Laporan Penjualan & Keuangan
+│   ├── css/              # Custom styling & override Bootstrap
+│   └── js/               # Logika frontend & handler API
+├── server/ (Backend Go)
+│   ├── main.go           # Entry point server web & routing
+│   ├── handlers/         # Handler logic (kasir, menu, laporan)
+│   └── models/           # Data struct (menu, order, transaksi)
+├── README.md
+└── go.mod
 
 ---
 
