@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nara's Kitchen</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=DM+Sans:opsz,wght@9..40,400;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Halaman awal (1:411) -->
+<section class="screen on" id="pilih">
+  <div class="brand-panel grad" style="display:flex"><img src="assets/logo-big.png" alt=""><h2>Nara's Kitchen</h2></div>
+  <div class="pane">
+    <h1>what are you?</h1>
+    <a class="pill fill" href="#pembeli">Pembeli</a>
+    <div class="or">Or</div>
+    <a class="pill" href="#login" style="margin-top:2rem">Admin</a>
+  </div>
+</section>
+
+<!-- Login (1:448) -->
+<section class="screen" id="login">
+  <div class="brand-panel grad" style="display:flex"><img src="assets/logo-big.png" alt=""><h2>Nara's Kitchen</h2></div>
+  <div class="form-pane"><div class="form">
+    <h1>Masuk ke akunmu</h1>
+    <p class="sub">Masuk untuk mulai mengelola pesanan Nara's Kitchen.</p>
+    <div class="field"><label>Email</label><div class="box"><input type="email" placeholder="nama@email.com"></div></div>
+    <div class="field"><label>Password</label><div class="box"><input id="pw" type="password" placeholder="Masukkan password"><img id="eye" src="assets/eye.svg" alt="Tampilkan" style="cursor:pointer"></div></div>
+    <div class="forgot"><a href="#lupa">Lupa password?</a></div>
+    <a class="btn p" href="#kasir">Masuk</a>
+    <div class="div"><i></i>atau<i></i></div>
+    <a class="btn g" href="#"><img src="assets/google.svg" alt="">Lanjutkan dengan Google</a>
+    <p class="signup">Belum punya akun? <a href="#daftar">Daftar sekarang</a></p>
+  </div></div>
+</section>
+
+<!-- Kasir / Pesanan Baru (1:1442) -->
+<section class="screen" id="kasir">
+  <aside class="side grad">
+    <div class="logo"><img src="assets/logo.png" alt=""><span>Nara's Kitchen</span></div>
+    <nav>
+      <a class="act" href="#kasir"><img src="assets/nav-kasir.png" alt="">Kasir</a>
+      <a href="#riwayat"><img src="assets/nav-riwayat.png" alt="">Riwayat pesanan</a>
+      <a href="#laporan"><img src="assets/nav-laporan.png" alt="">Laporan harian</a>
+      <a href="#kelola"><img src="assets/nav-menu.png" alt="">Kelola menu</a>
+      <a href="#stok"><img src="assets/nav-stok.png" alt="">Stok Bahan</a>
+      <a href="#profil"><img src="assets/nav-profil.svg" alt="">Profil</a>
+    </nav>
+    <div class="who"><b>Kasir</b><small>Anda masuk sebagai kasir</small></div>
+  </aside>
+  <main class="main">
+    <h1>Menu Restoran</h1>
+    <p class="sub">Pilih menu yang dipesan pelanggan di outlet.</p>
+    <div class="chips" id="cats"></div>
+    <div class="menus" id="menus"></div>
+    <p class="note">Menu bertanda “Habis” dinonaktifkan dari Kelola menu dan tidak bisa dipilih.</p>
+  </main>
+  <aside class="cart">
+    <h2>Pesanan saat ini</h2>
+    <div class="lbl">Sumber pesanan</div>
+    <div class="src" id="src"></div>
+    <div class="items" id="items"></div>
+    <div class="sum">
+      <div class="r"><span>Jumlah item</span><b id="count">0</b></div>
+      <div class="t"><span>Total pembelian</span><b id="total">Rp 0</b></div>
+    </div>
+    <button class="cta p" id="confirm">Konfirmasi Transaksi</button>
+    <button class="cta o" id="clear">Kosongkan Pesanan</button>
+  </aside>
+</section>
+
+<script src="screens.js"></script>
+<script>
+const MENU=[
+ {id:'geprek',name:'Rice Bowl Ayam Geprek',price:12000,cat:'Makanan',img:'menu-geprek.png',qty:1},
+ {id:'karaage',name:'Rice Bowl Ayam Karaage',price:15000,cat:'Makanan',img:'menu-karaage.png',qty:0},
+ {id:'katsu',name:'Rice Bowl Ayam Katsu',price:17000,cat:'Makanan',img:'menu-katsu.png',qty:0,habis:true},
+ {id:'kulit',name:'Kulit Ayam',price:10000,cat:'Snack',img:'menu-kulit.png',qty:2}];
+let cat='Semua',source='Outlet';
+const $=s=>document.querySelector(s), rp=n=>'Rp '+n.toLocaleString('id-ID');
+const set=(id,d)=>{const m=MENU.find(x=>x.id===id);m.qty=Math.max(0,m.qty+d);render()};
+
+function render(){
+  $('#cats').innerHTML=['Semua','Snack','Makanan','Minuman'].map(c=>`<button class="chip ${c===cat?'on':''}" data-cat="${c}">${c}</button>`).join('');
+  $('#menus').innerHTML=MENU.filter(m=>cat==='Semua'||m.cat===cat).map(m=>`
+   <div class="card ${m.qty?'sel':''} ${m.habis?'out':''}">
+     <div class="photo"><img src="assets/${m.img}" alt="">${m.qty?`<span class="badge">${m.qty}</span>`:''}${m.habis?'<span class="habis">Habis</span>':''}</div>
+     <div class="info"><h3>${m.name}</h3></div><div class="price">${rp(m.price)}</div>
+     <div class="act-row">${m.habis?'<button class="add" disabled>Tidak tersedia</button>'
+       :m.qty?`<div class="step"><button data-id="${m.id}" data-d="-1">−</button><span>${m.qty}</span><button class="plus" data-id="${m.id}" data-d="1">+</button></div>`
+       :`<button class="add" data-id="${m.id}" data-d="1">Tambahkan</button>`}</div>
+   </div>`).join('');
+  const sel=MENU.filter(m=>m.qty);
+  $('#src').innerHTML=['Outlet','WhatsApp','ShopeeFood'].map(s=>`<button class="${s===source?'on':''}" data-src="${s}">${s}</button>`).join('');
+  $('#items').innerHTML=sel.length?sel.map(m=>`
+   <div class="it"><div class="n"><b>${m.name}</b><small>${rp(m.price)} / porsi</small></div>
+     <div class="step"><button data-id="${m.id}" data-d="-1">−</button><span>${m.qty}</span><button class="plus" data-id="${m.id}" data-d="1">+</button></div>
+     <button class="del" data-id="${m.id}" data-d="-999" aria-label="Hapus"><img src="assets/hapus.svg" alt=""></button></div>`).join('')
+   :'<p class="empty">Belum ada menu dipilih.</p>';
+  $('#count').textContent=sel.reduce((a,m)=>a+m.qty,0);
+  $('#total').textContent=rp(sel.reduce((a,m)=>a+m.qty*m.price,0));
+  $('#confirm').disabled=$('#clear').disabled=!sel.length;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-id],[data-cat],[data-src]'); if(!t)return;
+  if(t.dataset.id) set(t.dataset.id,+t.dataset.d);
+  else if(t.dataset.cat){cat=t.dataset.cat;render()}
+  else {source=t.dataset.src;render()}
+});
+$('#clear').onclick=()=>{if(confirm('Kosongkan pesanan saat ini?')){MENU.forEach(m=>m.qty=0);render()}};
+$('#confirm').onclick=()=>{location.hash='konfirmasi'};
+$('#eye').onclick=()=>{const p=$('#pw');p.type=p.type==='password'?'text':'password'};
+
+/* navigasi antar layar lewat hash */
+function route(){
+  build();const id=location.hash.slice(1)||'pilih', el=document.getElementById(id);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  (el&&el.classList.contains('screen')?el:$('#pilih')).classList.add('on');dyn(id);
+  if(id&&!el&&id!=='pilih'){alert('Layar ini belum dibuat.');location.hash='pilih'}
+}
+addEventListener('hashchange',route);route();render();
+</script>
+</body>
+</html>
