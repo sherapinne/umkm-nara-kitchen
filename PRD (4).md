@@ -4,14 +4,50 @@ Sistem Nara's Kitchen is a single-binary web application for customer self-order
 
 ## Strict project specifications
 
-All implementation, UI, interface copy, and database migrations MUST follow this document, **[DESIGN.md](DESIGN.md)** (visual style and layout), **[WEBSITE-GUIDELINES.md](WEBSITE-GUIDELINES.md)** (copy, formats, behaviour), and **[DATABASE.md](DATABASE.md)**, the authoritative PostgreSQL 17 schema (12 tables, constraints, indexes, ERD, and cardinality). Where a detail conflicts with the design-stage report, these documents take precedence.
+All implementation, UI templates, interface copy, and database migrations MUST follow these project documents:
+- [DESIGN.MD](DESIGN.MD) — Shared layout, visual system, responsive behavior, and component rules.
+- [WEBSITE-GUIDELINES.md](WEBSITE-GUIDELINES.md) — Interface copy, validation, working controls, demo-data transparency, and code hygiene.
+- [DATABASE.MD](DATABASE.MD) — Authoritative PostgreSQL schema, constraints, relationships, and integrity rules.
+If a technical detail conflicts between documents, this PRD defines business behavior and access control; DATABASE.MD defines schema and data integrity; DESIGN.MD defines visual presentation; WEBSITE-GUIDELINES.md defines interface copy and quality standards.
 
 ## Background
 
-- Sales are currently recorded in Maju, which provides daily and per-menu sales recaps.
-- A new cashier has previously recorded the same order more than once.
-- Online sales rely on third-party platforms such as ShopeeFood.
-- Raw materials are bought based on the estimated daily portions, with extra purchases when stock runs short.
+Nara's Kitchen is an MSME in the culinary sector, specializing in rice bowls. According to the analysis report, the business has used Maju to record transactions and generate sales reports, and ShopeeFood as one of its online ordering channels. Raw-material inventory is planned based on estimated daily needs, with additional purchases made when stock is insufficient.
+
+The system aims to:
+1. provide a business-owned channel for business information and menu presentation;
+2. make it easier for customers to prepare orders and forward them to WhatsApp;
+3. provide a single system for recording in-store transactions;
+4. reduce the risk of duplicate transaction records;
+5. provide order history and daily sales reports; and
+6. help the owner monitor raw-material inventory through manual recording of stock receipts, usage, and adjustments.
+
+## Scope
+
+3.1 Included in This Version
+- Login and logout for customers and internal users.
+- Self-service registration for customers only.
+- Business profile, location, menu categories, menu list, photos, prices, and availability.
+- Customer cart and order summary.
+- Saving web orders and opening WhatsApp with a prefilled order message.
+- Recording transactions from the Outlet, WhatsApp, and ShopeeFood channels by the cashier.
+- Order history and status updates according to the defined workflow.
+- Menu management by the Owner.
+- Raw-material management, purchase batches, and manual stock movements by the Owner.
+- Low-stock and expiry indicators.
+- Daily sales reports and CSV downloads.
+
+3.2 Excluded from This Version
+- ShopeeFood API integration or automatic synchronization.
+- Online payments/payment gateway.
+- Delivery tracking.
+- WhatsApp Business API integration or confirmation that a WhatsApp message was actually sent.
+- Automatic raw-material deduction based on recipes or sales.
+- Expense recording and profit/loss reports.
+- Application account or dashboard for production staff.
+- Permanent deletion of orders, menu items, or raw materials.
+- Hosting and domain costs (not yet determined).
+The resep and pengeluaran tables are reserved for future development and are not operational features in this version.
 
 ## Roles and access rules
 
@@ -197,6 +233,10 @@ sistem-nara-kitchen/
 │   └── laporan/
 ├── templates/
 ├── static/
+│   ├── css/
+│   ├── js/
+│   ├── view/
+│   ├── auth/
 └── migrations/
     ├── 001_init_schema.sql
     └── 002_seed_data.sql
@@ -211,15 +251,6 @@ sistem-nara-kitchen/
 | Nadya Kamiila Rahmadiansyah | Cashier and order history | `kasir`, `pesanan` |
 | Muhammad Gibran Ali Hasballah | Raw-material stock and reports | `stok`, `laporan` |
 
-## Decisions to confirm
+## Documentation maintenance
 
-| Topic | Decision used here |
-| :--- | :--- |
-| The report both keeps and replaces Maju | Replace Maju |
-| Raw-material manager is listed as Kasir and as Pemilik | Owner |
-| Customer login is absent from the flowchart | Login required |
-| Payment methods are not listed | `TUNAI`, `QRIS`, `TRANSFER`, `SHOPEEFOOD` |
-| Expiry dates appear only in the mockup | Added table `batch_bahan` |
-| Near-expiry window is not defined | 3 days |
-| KF-12 and the menu mockup allow deletion | Deactivate raw materials; mark menu items unavailable |
-| The order summary mockup has no phone or address field | Add both; address only for delivery |
+When a feature, role permission, status, workflow, or database field changes, update the relevant authoritative document in the same change. Do not leave conflicting rules in separate files. Keep user-facing labels consistent with the terminology in this PRD and WEBSITE-GUIDELINES.md.
