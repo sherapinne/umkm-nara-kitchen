@@ -83,16 +83,16 @@ The team has confirmed this stack.
 | :--- | :--- | :--- |
 | Language and runtime | Go | Single-binary backend |
 | HTTP router | `net/http` (`ServeMux`) | Routing, auth, and role middleware |
-| Rendering | `html/template` + `embed.FS` | Server-rendered pages |
+| Rendering | `html/template` + `embed.FS` | Server-rendered pages HTML |
 | Database | PostgreSQL 17 | ACID transactions and row locks |
-| Driver | `github.com/jackc/pgx/v5` (`pgxpool`) | Pooling and transaction control |
+| Driver | `github.com/jackc/pgx/v5` (`pgxpool`) | Pooling Database connections and transaction control |
 | Passwords | `golang.org/x/crypto/bcrypt` | Hashing and verification |
 | CSS | Bootstrap 5.3 + `custom.css` | Layout and components |
 | Client scripting | Vanilla JavaScript | Cart, totals, form interactions |
 | WhatsApp | `https://wa.me/<number>?text=...` | Prefilled order message, no paid API |
 | Export | `encoding/csv` | Report download |
 | Configuration | `.env` | `DB_DSN`, `PORT`, `WA_NUMBER`, `APP_ENV` |
-| Containers | Docker Compose | Local app and database |
+| Containers | Docker Compose | Local app and database environment |
 
 ## Core business workflows
 
@@ -205,8 +205,10 @@ Visual style, page contents, and deviations from the mockups are defined in [DES
 - Passwords are hashed; permissions are checked on the server.
 - Customer pages are usable on a phone; internal pages target desktop.
 - Multi-table writes are atomic.
-- The database is backed up regularly.
-- No application subscription fee. Hosting and domain costs are still to be decided.
+- Inventory changes use row-level locking to prevent race conditions.
+- Prices and totals are recalculated by the server.
+- The database is backed up periodically.
+- The application does not require a subscription fee, but hosting and domain services may still incur costs.
 
 ## Out of scope
 

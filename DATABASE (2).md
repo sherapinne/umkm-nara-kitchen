@@ -1,210 +1,255 @@
 # Sistem Nara's Kitchen Database Specification
 
-This is the authoritative database specification for **Sistem Nara's Kitchen**, referenced by [PRD.md](PRD.md).
+This is the authoritative database specification for Nara's Kitchen Management Information System, referenced as a strict rule by [PRD.MD](PRD.MD). It defines the PostgreSQL schema, constraints, relationships, and data-integrity rules used by SQL migrations.
 
-- **Engine:** PostgreSQL 17
-- **Driver:** `github.com/jackc/pgx/v5` (`pgxpool`)
-- **Scope:** 12 tables: the 10 entities in the design report, plus `sessions` (login sessions) and `batch_bahan` (received and expiry dates per purchase)
+Feature scope, user roles, and business workflows are defined in [PRD.MD](PRD.MD).
 
-Columns added to report entities: `users.created_at`, `bahan_baku.aktif`, `pesanan.nomor_pesanan`, `pesanan.idempotency_key`, `pesanan.alasan_batal`, and `stok_masuk_keluar.id_batch`.
+Configuration and Principles
+- DBMS: PostgreSQL 17
+- Driver: github.com/jackc/pgx/v5 (pgxpool)
+- Business time zone: Asia/Jakarta
+- Number of tables: 12
+- Currency: INT in whole Indonesian rupiah
+- Material quantities: NUMERIC(12,3) in the material's unit
+- Timestamps: TIMESTAMPTZ
+- All foreign keys use ON DELETE RESTRICT, unless the final migration explicitly defines another policy.
+- Writes involving multiple tables must run in a single database transaction.
+- Historical order data and inventory ledger entries are not permanently deleted.
 
-## Global integrity rules
+## Table List
 
-- All foreign keys use `ON DELETE RESTRICT`.
-- Money is stored as whole rupiah in `INT`.
-- Raw-material quantities use `NUMERIC(12,3)` in the material's own unit.
-- Timestamps use `TIMESTAMPTZ`; business dates are evaluated in `Asia/Jakarta`.
-- Multi-table writes run in one transaction.
+No.	Table	Purpose
+1	users	Customer and internal user accounts
+2	sessions	Login sessions
+3	kategori_menu	Menu categories
+4	menu	Menu records
+5	saluran_pemesanan	Transaction channels
+6	pesanan	Order/transaction header
+7	detail_pesanan	Items within an order
+8	bahan_baku	Raw-material master data
+9	batch_bahan	Material purchase/receipt batches
+10	stok_masuk_keluar	Inventory movement ledger
+11	resep	Planned material requirements per menu; not used for automatic deduction
+12	pengeluaran	Expense data for a future phase
 
-## Database structure
 
-### 1. Users and sessions
+The ten core entities in the initial design report are retained. sessions is added for authentication, and batch_bahan is added to record receipt dates and expiry dates for each purchase batch.
 
-#### `users`
+## Table Definitions
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id_user` | `SERIAL` | `PRIMARY KEY` | User identifier |
-| `username` | `VARCHAR(50)` | `UNIQUE NOT NULL` | Login name |
-| `email` | `VARCHAR(150)` | `UNIQUE NULL` | Required by the service for `pelanggan` |
-| `no_hp` | `VARCHAR(20)` | `NULL` | Required by the service for `pelanggan` |
-| `password` | `VARCHAR(255)` | `NOT NULL` | Bcrypt hash |
-| `role` | `VARCHAR(20)` | `NOT NULL CHECK (role IN ('pelanggan','kasir','owner','produksi'))` | Access role |
-| `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Creation time |
+## users
 
-#### `sessions`
+Column	Type	Constraint	Description
+id_user	SERIAL	PK	User ID
+username	VARCHAR(50)	UNIQUE, NOT NULL	Login username
+email	VARCHAR(150)	UNIQUE, NULL	Required for customers by service validation
+no_hp	VARCHAR(20)	NULL	Required for customers by service validation
+password	VARCHAR(255)	NOT NULL	bcrypt hash
+role	VARCHAR(20)	NOT NULL, CHECK	pelanggan, kasir, owner, produksi
+created_at	TIMESTAMPTZ	NOT NULL DEFAULT NOW()	Creation time
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id_session` | `SERIAL` | `PRIMARY KEY` | Session identifier |
-| `id_user` | `INT` | `NOT NULL REFERENCES users(id_user)` | Signed-in user |
-| `token_hash` | `VARCHAR(64)` | `UNIQUE NOT NULL` | SHA-256 of the cookie token |
-| `expires_at` | `TIMESTAMPTZ` | `NOT NULL` | Expiry time |
-| `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Start time |
 
-Expired sessions are rejected. Logout deletes the session row.
+The produksi role is stored for possible future development but has no application access in this version.
 
-### 2. Menu
+## sessions
 
-#### `kategori_menu`
+Column	Type	Constraint	Description
+id_session	SERIAL	PK	Session ID
+id_user	INT	NOT NULL, FK → users	Session owner
+token_hash	VARCHAR(64)	UNIQUE, NOT NULL	SHA-256 hash of cookie token
+expires_at	TIMESTAMPTZ	NOT NULL	Session expiry
+created_at	TIMESTAMPTZ	NOT NULL DEFAULT NOW()	Session creation time
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id_kategori` | `SERIAL` | `PRIMARY KEY` | Category identifier |
-| `nama_kategori` | `VARCHAR(50)` | `UNIQUE NOT NULL` | Category name |
 
-#### `menu`
+Expired sessions must be rejected. Logout deletes the relevant session row. The raw token is never stored in the database.
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id_menu` | `SERIAL` | `PRIMARY KEY` | Menu identifier |
-| `id_kategori` | `INT` | `NOT NULL REFERENCES kategori_menu(id_kategori)` | Category |
-| `nama_menu` | `VARCHAR(150)` | `UNIQUE NOT NULL` | Food or drink name |
-| `deskripsi` | `TEXT` | `NULL` | Description |
-| `harga` | `INT` | `NOT NULL CHECK (harga >= 0)` | Selling price |
-| `foto_menu` | `VARCHAR(255)` | `NULL` | Image path |
-| `status_menu` | `VARCHAR(20)` | `NOT NULL DEFAULT 'TERSEDIA' CHECK (status_menu IN ('TERSEDIA','TIDAK_TERSEDIA'))` | Availability |
+## kategori_menu
 
-### 3. Orders
+Column	Type	Constraint	Description
+id_kategori	SERIAL	PK	Category ID
+nama_kategori	VARCHAR(50)	UNIQUE, NOT NULL	Category name
 
-#### `saluran_pemesanan`
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id_saluran` | `SERIAL` | `PRIMARY KEY` | Channel identifier |
-| `nama_saluran` | `VARCHAR(30)` | `UNIQUE NOT NULL` | `WhatsApp`, `ShopeeFood`, `Outlet` |
+## menu
 
-#### `pesanan`
+Column	Type	Constraint	Description
+id_menu	SERIAL	PK	Menu ID
+id_kategori	INT	NOT NULL, FK → kategori_menu	Category
+nama_menu	VARCHAR(150)	UNIQUE, NOT NULL	Food/beverage name
+deskripsi	TEXT	NULL	Description
+harga	INT	NOT NULL, CHECK harga >= 0	Price in IDR
+foto_menu	VARCHAR(255)	NULL	Photo path
+status_menu	VARCHAR(20)	NOT NULL DEFAULT TERSEDIA, CHECK	TERSEDIA or TIDAK_TERSEDIA
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id_pesanan` | `SERIAL` | `PRIMARY KEY` | Order identifier |
-| `nomor_pesanan` | `VARCHAR(30)` | `UNIQUE NOT NULL` | Number shown to users |
-| `idempotency_key` | `UUID` | `UNIQUE NOT NULL` | Prevents duplicate submission |
-| `id_user` | `INT` | `NULL REFERENCES users(id_user)` | Customer account; empty for cashier entries |
-| `id_user_admin` | `INT` | `NULL REFERENCES users(id_user)` | Internal user who recorded or last handled it |
-| `id_saluran` | `INT` | `NOT NULL REFERENCES saluran_pemesanan(id_saluran)` | Order source |
-| `tanggal_pesanan` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Order time |
-| `nama_pemesan` | `VARCHAR(100)` | `NULL` | Required for web orders |
-| `no_hp` | `VARCHAR(20)` | `NULL` | Required for web orders |
-| `jenis_pengambilan` | `VARCHAR(20)` | `NOT NULL DEFAULT 'AMBIL' CHECK (jenis_pengambilan IN ('AMBIL','DIANTAR'))` | Pickup or delivery |
-| `alamat_pengiriman` | `TEXT` | `NULL` | Required for web orders with `DIANTAR` |
-| `catatan` | `TEXT` | `NULL` | Order note |
-| `subtotal` | `INT` | `NOT NULL CHECK (subtotal >= 0)` | Sum of line subtotals |
-| `total_harga` | `INT` | `NOT NULL CHECK (total_harga >= subtotal)` | Equals `subtotal` in this release |
-| `metode_pembayaran` | `VARCHAR(20)` | `NULL CHECK (metode_pembayaran IN ('TUNAI','QRIS','TRANSFER','SHOPEEFOOD'))` | Set when paid |
-| `status_pembayaran` | `VARCHAR(20)` | `NOT NULL DEFAULT 'BELUM_BAYAR' CHECK (status_pembayaran IN ('BELUM_BAYAR','LUNAS'))` | Payment state |
-| `status_pesanan` | `VARCHAR(30)` | `NOT NULL DEFAULT 'MENUNGGU_KONFIRMASI' CHECK (status_pesanan IN ('MENUNGGU_KONFIRMASI','DIPROSES','SELESAI','DIBATALKAN'))` | Processing state |
-| `alasan_batal` | `TEXT` | `NULL` | Required when cancelled |
 
-Table checks:
+Unavailable menu items cannot be ordered. Menu items are not permanently deleted; availability status is used to disable ordering.
 
-- `CHECK (status_pembayaran <> 'LUNAS' OR metode_pembayaran IS NOT NULL)`
-- `CHECK (status_pesanan <> 'SELESAI' OR status_pembayaran = 'LUNAS')`
-- `CHECK (status_pesanan <> 'DIBATALKAN' OR alasan_batal IS NOT NULL)`
+## saluran_pemesanan
 
-Index: `(tanggal_pesanan, status_pesanan)`.
+Column	Type	Constraint	Description
+id_saluran	SERIAL	PK	Channel ID
+nama_saluran	VARCHAR(30)	UNIQUE, NOT NULL	WhatsApp, ShopeeFood, Outlet
 
-#### `detail_pesanan`
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id_detail` | `SERIAL` | `PRIMARY KEY` | Line identifier |
-| `id_pesanan` | `INT` | `NOT NULL REFERENCES pesanan(id_pesanan)` | Parent order |
-| `id_menu` | `INT` | `NOT NULL REFERENCES menu(id_menu)` | Menu item |
-| `jumlah` | `INT` | `NOT NULL CHECK (jumlah > 0)` | Quantity |
-| `harga_satuan` | `INT` | `NOT NULL CHECK (harga_satuan >= 0)` | Price snapshot |
-| `subtotal` | `INT` | `NOT NULL CHECK (subtotal = jumlah * harga_satuan)` | Line total |
+Seed values must match the names used by the application. The application should look up channel IDs by name rather than assuming a particular ID order.
 
-Unique constraint: `UNIQUE (id_pesanan, id_menu)`.
+## pesanan
 
-Lines may be replaced only while the order is `MENUNGGU_KONFIRMASI`, with the order row locked. This is the one case where line rows are deleted.
+Column	Type	Constraint	Description
+id_pesanan	SERIAL	PK	Internal ID
+nomor_pesanan	VARCHAR(30)	UNIQUE, NOT NULL	Displayed order number
+idempotency_key	UUID	UNIQUE, NOT NULL	Duplicate-order protection
+id_user	INT	NULL, FK → users	Customer account; NULL for cashier transactions
+id_user_admin	INT	NULL, FK → users	Internal user recording/handling the order
+id_saluran	INT	NOT NULL, FK → saluran_pemesanan	Source channel
+tanggal_pesanan	TIMESTAMPTZ	NOT NULL DEFAULT NOW()	Order timestamp
+nama_pemesan	VARCHAR(100)	NULL	Required for web orders by service validation
+no_hp	VARCHAR(20)	NULL	Required for web orders by service validation
+jenis_pengambilan	VARCHAR(20)	NOT NULL DEFAULT AMBIL, CHECK	AMBIL or DIANTAR
+alamat_pengiriman	TEXT	NULL	Required for web delivery orders by service validation
+catatan	TEXT	NULL	Order notes
+subtotal	INT	NOT NULL, CHECK subtotal >= 0	Sum of order-detail subtotals
+total_harga	INT	NOT NULL, CHECK total_harga >= subtotal	Equal to subtotal in this version
+metode_pembayaran	VARCHAR(20)	NULL, CHECK	TUNAI, QRIS, TRANSFER, SHOPEEFOOD
+status_pembayaran	VARCHAR(20)	NOT NULL DEFAULT BELUM_BAYAR, CHECK	BELUM_BAYAR or LUNAS
+status_pesanan	VARCHAR(30)	NOT NULL DEFAULT MENUNGGU_KONFIRMASI, CHECK	Order workflow status
+alasan_batal	TEXT	NULL	Required if order is cancelled
 
-### 4. Raw materials and stock
 
-#### `bahan_baku`
+Additional constraints:
+- status_pembayaran = 'LUNAS' requires metode_pembayaran IS NOT NULL.
+- status_pesanan = 'SELESAI' requires status_pembayaran = 'LUNAS'.
+- status_pesanan = 'DIBATALKAN' requires alasan_batal IS NOT NULL.
+- For web orders, jenis_pengambilan = 'DIANTAR' requires an address through service validation.
+- Index: (tanggal_pesanan, status_pesanan).
+Cross-column validation that depends on channel type or user role must be enforced in the service layer when it cannot be safely represented by a simple CHECK constraint.
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id_bahan` | `SERIAL` | `PRIMARY KEY` | Material identifier |
-| `nama_bahan` | `VARCHAR(100)` | `UNIQUE NOT NULL` | Material name |
-| `jumlah_stok` | `NUMERIC(12,3)` | `NOT NULL DEFAULT 0 CHECK (jumlah_stok >= 0)` | Total remaining across batches, including expired stock not yet removed |
-| `satuan` | `VARCHAR(20)` | `NOT NULL` | `kg`, `gram`, `liter`, `pcs`, `pack`, `potong` |
-| `stok_minimum` | `NUMERIC(12,3)` | `NOT NULL DEFAULT 0 CHECK (stok_minimum >= 0)` | Warning threshold |
-| `status_bahan` | `VARCHAR(20)` | `NOT NULL DEFAULT 'HABIS' CHECK (status_bahan IN ('TERSEDIA','MENIPIS','HABIS'))` | Updated with stock |
-| `aktif` | `BOOLEAN` | `NOT NULL DEFAULT TRUE` | Soft delete flag |
+## detail_pesanan
 
-#### `batch_bahan`
+Column	Type	Constraint	Description
+id_detail	SERIAL	PK	Detail ID
+id_pesanan	INT	NOT NULL, FK → pesanan	Parent order
+id_menu	INT	NOT NULL, FK → menu	Menu item
+jumlah	INT	NOT NULL, CHECK jumlah > 0	Quantity
+harga_satuan	INT	NOT NULL, CHECK harga_satuan >= 0	Price snapshot at transaction time
+subtotal	INT	NOT NULL, CHECK subtotal = jumlah * harga_satuan	Item subtotal
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id_batch` | `SERIAL` | `PRIMARY KEY` | Batch identifier |
-| `id_bahan` | `INT` | `NOT NULL REFERENCES bahan_baku(id_bahan)` | Material |
-| `tanggal_masuk` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Received time |
-| `tanggal_kedaluwarsa` | `TIMESTAMPTZ` | `NULL CHECK (tanggal_kedaluwarsa > tanggal_masuk)` | Expiry time |
-| `jumlah_masuk` | `NUMERIC(12,3)` | `NOT NULL CHECK (jumlah_masuk > 0)` | Received quantity |
-| `sisa_stok` | `NUMERIC(12,3)` | `NOT NULL CHECK (sisa_stok >= 0)` | Remaining quantity |
 
-Unique constraint: `UNIQUE (id_batch, id_bahan)`. Index: `(id_bahan, tanggal_kedaluwarsa)`.
+Unique constraint: UNIQUE (id_pesanan, id_menu). Each order has at most one row per menu item; its quantity is updated on that row.
 
-The expiry indicator is calculated when read and is not stored. Used quantity is the sum of `KELUAR` movements.
+Detail rows may only be changed while the order is MENUNGGU_KONFIRMASI, with a row lock on the parent order. Deleting a detail row in this state is the only permitted exception to transaction-data deletion restrictions.
 
-#### `stok_masuk_keluar`
+## bahan_baku
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id_stok` | `SERIAL` | `PRIMARY KEY` | Ledger identifier |
-| `id_bahan` | `INT` | `NOT NULL REFERENCES bahan_baku(id_bahan)` | Material |
-| `id_batch` | `INT` | `NOT NULL` | Affected batch |
-| `id_user` | `INT` | `NOT NULL REFERENCES users(id_user)` | Recorder |
-| `jenis_transaksi` | `VARCHAR(20)` | `NOT NULL CHECK (jenis_transaksi IN ('MASUK','KELUAR','PENYESUAIAN'))` | Movement type |
-| `jumlah` | `NUMERIC(12,3)` | `NOT NULL CHECK (jumlah <> 0)` | Signed change |
-| `tanggal_transaksi` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Record time |
-| `keterangan` | `TEXT` | `NULL` | Required by the service for `PENYESUAIAN` |
+Column	Type	Constraint	Description
+id_bahan	SERIAL	PK	Material ID
+nama_bahan	VARCHAR(100)	UNIQUE, NOT NULL	Material name
+jumlah_stok	NUMERIC(12,3)	NOT NULL DEFAULT 0, CHECK >= 0	Total remaining quantity across all batches, including expired stock not yet removed
+satuan	VARCHAR(20)	NOT NULL	For example kg, gram, liter, pcs, pack, piece
+stok_minimum	NUMERIC(12,3)	NOT NULL DEFAULT 0, CHECK >= 0	Alert threshold
+status_bahan	VARCHAR(20)	NOT NULL DEFAULT HABIS, CHECK	TERSEDIA, MENIPIS, HABIS
+aktif	BOOLEAN	NOT NULL DEFAULT TRUE	Soft-delete flag
 
-Foreign key: `(id_batch, id_bahan) REFERENCES batch_bahan(id_batch, id_bahan)`.
 
-Table check: `MASUK` requires `jumlah > 0`; `KELUAR` requires `jumlah < 0`; `PENYESUAIAN` may be either.
+Status rules:
+- HABIS when jumlah_stok = 0.
+- MENIPIS when jumlah_stok > 0 and jumlah_stok <= stok_minimum.
+- TERSEDIA when jumlah_stok > stok_minimum.
+Materials that have batches or stock movements must not be permanently deleted; use aktif = FALSE.
 
-The ledger is append-only. Each movement locks `bahan_baku` and then `batch_bahan` with `SELECT ... FOR UPDATE`, updates `sisa_stok`, `jumlah_stok`, and `status_bahan`, and inserts the ledger row in one transaction.
+## batch_bahan
 
-### 5. Prepared for a later phase
+Column	Type	Constraint	Description
+id_batch	SERIAL	PK	Batch ID
+id_bahan	INT	NOT NULL, FK → bahan_baku	Material
+tanggal_masuk	TIMESTAMPTZ	NOT NULL DEFAULT NOW()	Receipt timestamp
+tanggal_kedaluwarsa	TIMESTAMPTZ	NULL, CHECK greater than receipt date	Expiry date
+jumlah_masuk	NUMERIC(12,3)	NOT NULL, CHECK > 0	Received quantity
+sisa_stok	NUMERIC(12,3)	NOT NULL, CHECK >= 0	Remaining quantity
 
-#### `resep`
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id_resep` | `SERIAL` | `PRIMARY KEY` | Recipe line identifier |
-| `id_menu` | `INT` | `NOT NULL REFERENCES menu(id_menu)` | Menu item |
-| `id_bahan` | `INT` | `NOT NULL REFERENCES bahan_baku(id_bahan)` | Material |
-| `jumlah_kebutuhan` | `NUMERIC(12,3)` | `NOT NULL CHECK (jumlah_kebutuhan > 0)` | Need per portion |
-| `satuan` | `VARCHAR(20)` | `NOT NULL` | Must match the material unit |
+Unique constraint: UNIQUE (id_batch, id_bahan). Index: (id_bahan, tanggal_kedaluwarsa).
 
-Unique constraint: `UNIQUE (id_menu, id_bahan)`.
+Expiry indicators are calculated when data is read:
+- Expired after the expiry date.
+- Near expiry within the three days before the expiry date.
+- No indicator is shown when the expiry date is NULL.
 
-#### `pengeluaran`
+## stok_masuk_keluar
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id_pengeluaran` | `SERIAL` | `PRIMARY KEY` | Expense identifier |
-| `id_user` | `INT` | `NOT NULL REFERENCES users(id_user)` | Recorder |
-| `tanggal_pengeluaran` | `DATE` | `NOT NULL DEFAULT CURRENT_DATE` | Expense date |
-| `kategori_pengeluaran` | `VARCHAR(50)` | `NOT NULL` | Expense type |
-| `keterangan` | `TEXT` | `NULL` | Description |
-| `jumlah_pengeluaran` | `INT` | `NOT NULL CHECK (jumlah_pengeluaran > 0)` | Amount |
+Column	Type	Constraint	Description
+id_stok	SERIAL	PK	Ledger ID
+id_bahan	INT	NOT NULL, FK → bahan_baku	Material
+id_batch	INT	NOT NULL	Related batch
+id_user	INT	NOT NULL, FK → users	User recording movement
+jenis_transaksi	VARCHAR(20)	NOT NULL, CHECK	MASUK, KELUAR, PENYESUAIAN
+jumlah	NUMERIC(12,3)	NOT NULL, CHECK <> 0	Signed quantity change
+tanggal_transaksi	TIMESTAMPTZ	NOT NULL DEFAULT NOW()	Movement timestamp
+keterangan	TEXT	NULL	Required for PENYESUAIAN through service validation
 
-## Seed data
 
-| Table | Rows |
-| :--- | :--- |
-| `saluran_pemesanan` | WhatsApp, ShopeeFood, Outlet |
-| `kategori_menu` | Rice Bowl, Tambahan, Minuman |
-| `menu` | Rice Bowl Ayam Geprek (12000), Rice Bowl Ayam Karaage (15000), Rice Bowl Ayam Katsu (17000) in Rice Bowl; Kulit Ayam (10000) in Tambahan |
-| `users` | One demo `owner` and one demo `kasir` with bcrypt hashes, for local use only |
+Composite foreign key:
+(id_batch, id_bahan) REFERENCES batch_bahan(id_batch, id_bahan).
 
-## Database relationships
+Value rules:
+- MASUK requires jumlah > 0.
+- KELUAR requires jumlah < 0.
+- PENYESUAIAN may be positive or negative.
+- The ledger is append-only; corrections are recorded as new adjustment rows, not by editing history.
+Every stock movement must:
+1. begin a database transaction;
+2. lock bahan_baku using SELECT ... FOR UPDATE;
+3. lock batch_bahan using SELECT ... FOR UPDATE;
+4. ensure the change does not make batch or total material stock negative;
+5. update sisa_stok, jumlah_stok, and status_bahan;
+6. insert the ledger row; and
+7. commit.
+For a new purchase batch, create the batch and its MASUK ledger row in the same transaction. Ensure the initial sisa_stok and ledger quantity are not counted twice.
 
-```mermaid
+## resep (Reserved for a Future Phase)
+
+Column	Type	Constraint	Description
+id_resep	SERIAL	PK	Recipe row ID
+id_menu	INT	NOT NULL, FK → menu	Menu item
+id_bahan	INT	NOT NULL, FK → bahan_baku	Material
+jumlah_kebutuhan	NUMERIC(12,3)	NOT NULL, CHECK > 0	Required quantity per serving
+satuan	VARCHAR(20)	NOT NULL	Must match the material unit
+
+
+Unique constraint: UNIQUE (id_menu, id_bahan). In this version, the table is not used to automatically deduct inventory when a sale occurs.
+
+## pengeluaran (Reserved for a Future Phase)
+
+Column	Type	Constraint	Description
+id_pengeluaran	SERIAL	PK	Expense ID
+id_user	INT	NOT NULL, FK → users	User recording the expense
+tanggal_pengeluaran	DATE	NOT NULL DEFAULT CURRENT_DATE	Expense date
+kategori_pengeluaran	VARCHAR(50)	NOT NULL	Expense category
+keterangan	TEXT	NULL	Description
+jumlah_pengeluaran	INT	NOT NULL, CHECK > 0	Amount in IDR
+
+
+This table is not used to generate profit/loss reports in the current version.
+
+## Relationships and Cardinalities
+
+Relationship	Cardinality	Description
+users — sessions	1:N	One user may have multiple sessions
+users — pesanan as customer	1:N, optional on order	Cashier transactions may not have a customer account
+users — pesanan as admin	1:N, optional on order	An internal user handles multiple orders
+users — stok_masuk_keluar	1:N	One user records many stock movements
+users — pengeluaran	1:N	One user records many expenses
+kategori_menu — menu	1:N	One category contains many menu items
+saluran_pemesanan — pesanan	1:N	One channel is the source of many orders
+pesanan — detail_pesanan	1:N	One order has one or more details (enforced by service logic)
+menu — detail_pesanan	1:N	One menu item may appear in many order details
+menu — resep	1:N	One menu item may require multiple materials
+bahan_baku — resep	1:N	One material may be used by multiple menu items
+bahan_baku — batch_bahan	1:N	One material may have multiple batches
+bahan_baku — stok_masuk_keluar	1:N	One material has many stock records
+batch_bahan — stok_masuk_keluar	1:N	One batch has many stock movements
+
+## ERD Mermaid
 erDiagram
     users ||--o{ sessions : authenticates
     users |o--o{ pesanan : places
@@ -220,7 +265,35 @@ erDiagram
     bahan_baku ||--o{ batch_bahan : received_as
     bahan_baku ||--o{ stok_masuk_keluar : tracked_in
     batch_bahan ||--o{ stok_masuk_keluar : changed_by
-```
+
+Required Indexes
+In addition to primary-key and unique indexes:
+- pesanan (tanggal_pesanan, status_pesanan)
+- batch_bahan (id_bahan, tanggal_kedaluwarsa)
+Additional indexes may be added after measuring actual query performance, without changing business rules.
+Seed Data
+Suggested initial seed data:
+Table	Data
+saluran_pemesanan	WhatsApp, ShopeeFood, Outlet
+kategori_menu	Rice Bowl, Add-ons, Beverages
+menu	Ayam Geprek Rice Bowl (12000), Ayam Karaage Rice Bowl (15000), Ayam Katsu Rice Bowl (17000), Chicken Skin (10000)
+users	One demo Owner account and one demo Cashier account with bcrypt hashes for local development only
+
+
+Demo credentials are for local development only and must be changed or disabled before deployment.
+Integrity Rules Enforced by the Service Layer
+1. Prices and totals are always calculated server-side using the menu price at transaction time.
+2. harga_satuan in order details is a snapshot and does not change when the menu price is updated.
+3. One cart submission uses one idempotency_key; the same key must never create two orders.
+4. Order details may only be changed while the order is MENUNGGU_KONFIRMASI.
+5. Order status transitions must follow the PRD.
+6. SELESAI orders must be LUNAS; DIBATALKAN orders must have a cancellation reason.
+7. LUNAS payments must have a payment method.
+8. Stock changes must be atomic, use row-level locking, and must not result in negative stock.
+9. bahan_baku.jumlah_stok must remain consistent with the sum of remaining quantities across all batches.
+10. Stock ledger entries must not be edited or deleted for corrections; use adjustment transactions.
+11. Sales do not automatically deduct raw-material stock in this version.
+12. Expense and recipe data are reserved for future phases and are not used by active reporting in this version.
 
 ### Cardinality summary
 
@@ -231,3 +304,17 @@ erDiagram
 5. One order has one or more lines (enforced by the service); one menu item appears in many lines.
 6. `menu` and `bahan_baku` are many-to-many through `resep`.
 7. One material has many batches and movements; one batch has many movements.
+
+## Differences from the Design Report's Initial Database Model
+
+The initial database design in the SIM Design Report describes ten entities. This implementation schema retains those ten entities and adds:
+- sessions, to manage login sessions securely; and
+- batch_bahan, to record receipt batches and expiry dates.
+Additional attributes such as idempotency_key, nomor_pesanan, alasan_batal, aktif, and id_batch support the operational rules described in the PRD. Therefore, the ERD in the initial design report should be updated or explicitly identified as a conceptual design preceding the implementation schema.
+
+## Schema change policy
+
+- Update this document whenever a migration changes a table, column, constraint, index, or relationship.
+- Keep the ERD and cardinality summary synchronized with the actual schema.
+- Do not silently rename enum values or status strings; update application code and PRD.MD together.
+- Preserve historical transaction and stock-movement records. Use status fields or soft-deactivation where specified rather than hard deletion.
