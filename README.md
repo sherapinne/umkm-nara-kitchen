@@ -9,44 +9,49 @@ The initial analysis report proposed a business-information and self-service ord
 
 ShopeeFood remains an external channel. ShopeeFood orders are entered manually by the cashier; there is no automatic API integration.
 Features
-Customer
+
+## Customer
+
 - Login and self-registration.
 - View business profile, location, categories, menu items, photos, prices, and availability.
 - Select menu items and quantities.
 - View order summary.
 - Save an order and open WhatsApp with its details prefilled.
-Cashier
+
+## Cashier
+
 - Record Outlet, WhatsApp, and ShopeeFood transactions.
 - Automatically calculate transaction totals.
 - View order history and update order status.
 - View and download daily sales reports.
-Owner
+
+## Owner
+
 - Manage menus, prices, photos, and availability.
 - Manage raw-material records and purchase batches.
 - Record stock receipts, usage, and adjustments.
 - Monitor minimum-stock and expiry indicators.
 - View and download daily sales reports.
+
 The produksi role is reserved in the database for possible future development but has no application access in this version.
-Version Limitations
+
+## Version Limitations
+
 - No payment gateway.
 - No automatic ShopeeFood integration.
 - No WhatsApp Business API; the system cannot confirm that a WhatsApp message was sent.
 - Raw-material stock is not automatically deducted based on sales/recipes.
 - No expense recording or profit/loss reports yet.
 - Hosting and domain decisions are outside the current project scope.
-Technology Stack
-Layer	Technology
-Backend	Go
-HTTP	net/http ServeMux
-Rendering	html/template + embed.FS
-Database	PostgreSQL 17
-Driver	github.com/jackc/pgx/v5
-Password hashing	golang.org/x/crypto/bcrypt
-CSS	Bootstrap 5.3 + custom CSS
-JavaScript	Vanilla JavaScript
-WhatsApp	wa.me with a prefilled message
-CSV	encoding/csv
-Containers	Docker Compose
+
+# Technology Stack
+
+## Layer	Technology
+
+- Backend	Go (`net/http` `ServeMux`, `html/template`, `embed.FS`)
+- Database	PostgreSQL 17 `github.com/jackc/pgx/v5` (`pgxpool`)
+- Frontend: Bootstrap 5.3, custom CSS (`DESIGN.MD`), Phosphor Bold icons, plain Vanilla JS
+- Containers: Docker and Docker Compose (`Dockerfile`, `compose.yaml`)
 
 ---
 
