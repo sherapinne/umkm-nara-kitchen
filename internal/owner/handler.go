@@ -110,7 +110,70 @@ func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	h.render(w, u, "owner/dashboard.html", "dashboard", map[string]any{"TotalMenu": totalMenu, "MenuOff": menuOff, "TotalBahan": totalBahan, "StokMenipis": stokMenipis, "Penjualan": sales, "JumlahNotif": notif, "Notifikasi": notices})
+	type AnalitikRow struct {
+		Nama   string
+		Jumlah int
+		Persen int
+	}
+	var menuAnalitik, saluranAnalitik []AnalitikRow
+	if mRows, err := h.db.Query(ctx, `
+		WITH tot AS (
+			SELECT COALESCE(SUM(dp.jumlah), 0) AS total
+			FROM detail_pesanan dp
+			JOIN pesanan p ON p.id_pesanan = dp.id_pesanan
+			WHERE p.status_pesanan <> 'DIBATALKAN'
+		)
+		SELECT m.nama_menu, SUM(dp.jumlah)::int AS qty,
+		       COALESCE(ROUND(SUM(dp.jumlah) * 100.0 / NULLIF((SELECT total FROM tot), 0))::int, 0) AS persen
+		FROM detail_pesanan dp
+		JOIN menu m ON m.id_menu = dp.id_menu
+		JOIN pesanan p ON p.id_pesanan = dp.id_pesanan
+		WHERE p.status_pesanan <> 'DIBATALKAN'
+		GROUP BY m.id_menu, m.nama_menu
+		ORDER BY qty DESC, m.nama_menu ASC
+		LIMIT 5
+	`); err == nil {
+		defer mRows.Close()
+		for mRows.Next() {
+			var a AnalitikRow
+			if mRows.Scan(&a.Nama, &a.Jumlah, &a.Persen) == nil {
+				menuAnalitik = append(menuAnalitik, a)
+			}
+		}
+	}
+	if sRows, err := h.db.Query(ctx, `
+		WITH tot AS (
+			SELECT COUNT(*) AS total
+			FROM pesanan
+			WHERE status_pesanan <> 'DIBATALKAN'
+		)
+		SELECT s.nama_saluran, COUNT(p.id_pesanan)::int AS qty,
+		       COALESCE(ROUND(COUNT(p.id_pesanan) * 100.0 / NULLIF((SELECT total FROM tot), 0))::int, 0) AS persen
+		FROM pesanan p
+		JOIN saluran_pemesanan s ON s.id_saluran = p.id_saluran
+		WHERE p.status_pesanan <> 'DIBATALKAN'
+		GROUP BY s.id_saluran, s.nama_saluran
+		ORDER BY qty DESC, s.nama_saluran ASC
+	`); err == nil {
+		defer sRows.Close()
+		for sRows.Next() {
+			var a AnalitikRow
+			if sRows.Scan(&a.Nama, &a.Jumlah, &a.Persen) == nil {
+				saluranAnalitik = append(saluranAnalitik, a)
+			}
+		}
+	}
+	h.render(w, u, "owner/dashboard.html", "dashboard", map[string]any{
+		"TotalMenu":       totalMenu,
+		"MenuOff":         menuOff,
+		"TotalBahan":      totalBahan,
+		"StokMenipis":     stokMenipis,
+		"Penjualan":       sales,
+		"JumlahNotif":     notif,
+		"Notifikasi":      notices,
+		"MenuAnalitik":    menuAnalitik,
+		"SaluranAnalitik": saluranAnalitik,
+	})
 }
 func (h *Handler) report(w http.ResponseWriter, r *http.Request) {
 	u, ok := h.current(w, r, "owner")

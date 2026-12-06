@@ -12,8 +12,15 @@
             <h1>Mau makan apa hari ini?</h1>
             <p class="sub">Pilih menu favoritmu, lalu isi data pemesan dan kirim pesanan ke penjual.</p>
             
-            {{template "kategori"}}
-            <div class="pgrid">{{range .Produk}}{{template "kartup" .}}{{end}}</div>
+            <div class="tabs" id="kat-filter" role="tablist" aria-label="Filter kategori menu">
+                <button type="button" class="tab act" data-kat="semua">Semua</button>
+                <button type="button" class="tab" data-kat="makanan">Makanan</button>
+                <button type="button" class="tab" data-kat="minuman">Minuman</button>
+                <button type="button" class="tab" data-kat="snack">Snack</button>
+                <button type="button" class="tab" data-kat="lainnya">Lainnya</button>
+            </div>
+            <div class="pgrid">{{range .Produk}}<div class="menu-item" data-kategori="{{.Kategori}}">{{template "kartup" .}}</div>{{end}}</div>
+            <p class="empty" id="kat-empty" hidden>Belum ada menu pada kategori ini.</p>
         </section>
     
         <aside class="cd cartp">
@@ -106,12 +113,14 @@
         const metodePengambilan = document.getElementById('metode_pengambilan');
         const alamatWrap = document.getElementById('alamat-wrap');
         const alamatInput = document.getElementById('alamat_pengiriman');
+        const outletInfo = document.getElementById('outlet-alamat-info');
 
         function aturAlamat(){
             const antar = metodePengambilan.value === 'Antar ke alamat';
 
             alamatWrap.hidden = !antar;
             alamatInput.required = antar;
+            if (outletInfo) outletInfo.hidden = antar;
 
             if (!antar) {
                 alamatInput.value = '';
@@ -120,6 +129,30 @@
 
         metodePengambilan.addEventListener('change', aturAlamat);
         aturAlamat();
-    </script>
-{{end}}
 
+        const filter = document.getElementById('kat-filter');
+        if (filter) {
+            const tabs = filter.querySelectorAll('.tab');
+            const items = document.querySelectorAll('.pgrid .menu-item');
+            const empty = document.getElementById('kat-empty');
+            filter.addEventListener('click', (e) => {
+                const btn = e.target.closest('.tab');
+                if (!btn) return;
+                const kat = (btn.dataset.kat || 'semua').toLowerCase();
+                tabs.forEach((t) => t.classList.toggle('act', t === btn));
+                let shown = 0;
+                items.forEach((el) => {
+                    const itemKat = (el.dataset.kategori || '').toLowerCase();
+                    const match = kat === 'semua' || itemKat === kat;
+                    el.hidden = !match;
+                    if (match) shown++;
+                });
+                if (empty) empty.hidden = shown > 0;
+            });
+        }
+    </script>
+    <div id="outlet-alamat-info" class="ok" style="margin-top:1.2rem;display:none" hidden>
+        <b>Lokasi Pengambilan (Outlet):</b><br>
+        <span>Nara’s Kitchen — Jl. Taman Siswa Sekaran, Gunungpati, Semarang (Buka 09.00 – 21.00 WIB)</span>
+    </div>
+{{end}}

@@ -168,7 +168,14 @@ func formatWaktu(value any) string {
 }
 
 func judul(value any) string {
-	s := strings.ToLower(fmt.Sprint(value))
+	s := strings.ToLower(strings.TrimSpace(fmt.Sprint(value)))
+	if s == "" {
+		return ""
+	}
+	if s == "menunggu_konfirmasi" {
+		return "Menunggu pesanan"
+	}
+	s = strings.ReplaceAll(s, "_", " ")
 	return strings.ToUpper(s[:1]) + s[1:]
 }
 

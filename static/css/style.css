@@ -58,11 +58,23 @@ h2,
 .display {
     font-family: 'Bricolage Grotesque', system-ui, sans-serif;
     font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+:focus-visible {
+    outline: 2px solid var(--dark);
+    outline-offset: 3px;
+}
+
+.grad :focus-visible,
+.side :focus-visible {
+    outline: 2px solid var(--cream);
+    outline-offset: 3px;
 }
 
 .grad {
-    background: linear-gradient(180deg, #2b1d14 40%, #916243 134%);
-    box-shadow: 1.5rem 0 1.5rem rgba(0, 0, 0, .25);
+    background: linear-gradient(180deg, #2C1D14 30%, #8D6041 100%);
+    box-shadow: 0 4px 12px rgba(44, 29, 20, .14);
 }
 
 /* Pesan flash */
@@ -103,15 +115,14 @@ h2,
 .brand-panel img {
     width: 28.8rem;
     height: 28.8rem;
-    box-shadow: 1.6rem 1.4rem 1.9rem rgba(0, 0, 0, .25);
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .18));
 }
 
 .brand-panel h2 {
     font-size: 12.8rem;
-    line-height: 1.2;
+    line-height: 1.15;
     color: #fff;
     text-align: center;
-    text-shadow: 1rem 1rem .5rem rgba(0, 0, 0, .25);
 }
 
 .pane {
@@ -130,49 +141,53 @@ h2,
 
 .pill {
     display: block;
-    width: 56rem;
+    width: 58rem;
     max-width: 90%;
-    height: 6.2rem;
-    line-height: 5.8rem;
+    height: 7.6rem;
+    line-height: 7.2rem;
     text-align: center;
     border: .2rem solid var(--coral);
     border-radius: 6.8rem;
     font-weight: 700;
-    font-size: 3rem;
-    box-shadow: 0 .6rem 1.4rem rgba(43, 29, 20, .14);
+    font-size: 3.4rem;
+    box-shadow: 0 4px 12px rgba(44, 29, 20, .14);
     background: #fff;
-    margin-top: 3.2rem;
-    transition: transform .16s cubic-bezier(.2, .8, .2, 1), box-shadow .16s ease, background-color .16s ease;
+    color: var(--dark);
+    margin-top: 2.4rem;
+    transition: background-color .15s ease, border-color .15s ease, transform .12s cubic-bezier(.2, .8, .2, 1), box-shadow .15s ease;
 }
 
 .pill:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 1rem 2rem rgba(43, 29, 20, .18);
+    background: #FFF3E5;
+    border-color: var(--red);
+    box-shadow: 0 4px 12px rgba(44, 29, 20, .14);
 }
 
 .pill:active {
-    transform: translateY(1px) scale(.985);
-    box-shadow: 0 .3rem .8rem rgba(43, 29, 20, .12);
+    transform: scale(.985);
+    box-shadow: 0 2px 6px rgba(44, 29, 20, .12);
 }
 
 .pill.fill {
-    background: var(--coral);
+    background: #BF3D19;
+    border-color: #BF3D19;
     color: #fff;
     margin-top: 0;
 }
 
 .pill.fill:hover {
-    background: #dc6f51;
+    background: #8F2C10;
+    border-color: #8F2C10;
 }
 
 .pane .or {
-    margin-top: 6.5rem;
+    margin-top: 2.2rem;
     font-weight: 700;
     font-size: 3.2rem;
 }
 
 .pane .or + .pill {
-    margin-top: 7rem;
+    margin-top: 2.2rem;
     border: 0;
     box-shadow: none;
     background: none;
@@ -225,10 +240,12 @@ h2,
     background: #fff;
     border: .2rem solid #e7d9cc;
     border-radius: 2rem;
+    transition: border-color .15s ease, box-shadow .15s ease;
 }
 
 .box:focus-within {
     border-color: var(--coral);
+    box-shadow: 0 0 0 3px rgba(232, 125, 95, .2);
 }
 
 .box input,
@@ -388,6 +405,11 @@ h2,
     font-weight: 700;
     font-size: 3.6rem;
     color: var(--cream);
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.side nav a:hover:not(.act) {
+    background: rgba(255, 248, 239, .1);
 }
 
 .side nav a img {
@@ -511,6 +533,7 @@ h2,
     border: .2rem solid var(--line);
     border-radius: 4rem;
     padding: 5rem;
+    box-shadow: 0 4px 12px rgba(44, 29, 20, .06);
 }
 
 .cd.mt {
@@ -558,8 +581,16 @@ h2,
     cursor: pointer;
 }
 
+.tb tr.klik td {
+    transition: background-color .12s ease;
+}
+
 .tb tr.klik:hover td {
-    background: #fff8ef;
+    background: #FDF2E6;
+}
+
+.tb {
+    font-variant-numeric: tabular-nums;
 }
 
 .tb .in {
@@ -616,7 +647,11 @@ h2,
 
 /* Status */
 .st {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.2;
     padding: .8rem 2.4rem;
     border-radius: 3rem;
     font-weight: 700;
@@ -814,6 +849,12 @@ h2,
     font-weight: 700;
     font-size: 3.4rem;
     white-space: nowrap;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.chip:hover:not(.on) {
+    border-color: var(--coral);
+    background: #FFF8EF;
 }
 
 .chip.on {
@@ -867,19 +908,19 @@ h2,
     position: relative;
     display: flex;
     gap: 3.2rem;
+    height: 100%;
     min-height: 38rem;
     padding: 2.4rem;
     background: #fff;
     border: .2rem solid var(--line);
     border-radius: 3.2rem;
-    box-shadow: 0 .4rem 1.2rem rgba(43, 29, 20, .05);
-    transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease, border-color .18s ease;
+    box-shadow: 0 4px 12px rgba(44, 29, 20, .05);
+    transition: box-shadow .15s ease, border-color .15s ease;
 }
 
 .card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 1rem 2.2rem rgba(43, 29, 20, .10);
-    border-color: var(--line2);
+    box-shadow: 0 4px 12px rgba(44, 29, 20, .12);
+    border-color: var(--coral);
 }
 
 .card.sel {
@@ -1292,7 +1333,7 @@ h2,
 .pb {
     display: flex;
     gap: 6rem;
-    padding: 6rem 15rem;
+    padding: 5rem 5rem;
     align-items: flex-start;
 }
 
@@ -1686,3 +1727,55 @@ details[open] { min-width: 28rem; }
         transform: none !important;
     }
 }
+
+/* ── Revisi tata letak & filter kategori ── */
+td.aksi,
+.tb .aksi {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: .8rem;
+    flex-wrap: nowrap;
+}
+
+#kat-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1.6rem 0 2.4rem;
+}
+
+#kat-filter .tab {
+    padding: .9rem 2.2rem;
+    border-radius: 999px;
+    border: .15rem solid var(--line2);
+    background: #fff;
+    color: var(--brown);
+    font-weight: 700;
+    font-size: 2.8rem;
+    cursor: pointer;
+    transition: transform .15s ease, background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+#kat-filter .tab:hover {
+    border-color: var(--coral);
+    transform: translateY(-1px);
+    box-shadow: 0 .4rem 1rem rgba(43, 29, 20, .08);
+}
+
+#kat-filter .tab:active {
+    transform: translateY(1px) scale(.98);
+}
+
+#kat-filter .tab.act {
+    background: var(--coral);
+    border-color: var(--coral);
+    color: #fff;
+    box-shadow: 0 .4rem 1.2rem rgba(231, 124, 94, .28);
+}
+
+.pb {
+    gap: 4rem;
+}
+
+

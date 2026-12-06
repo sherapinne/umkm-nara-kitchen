@@ -10,5 +10,14 @@
 <section class="cd"><h3>Notifikasi operasional <span class="tag">{{.JumlahNotif}} belum dibaca</span></h3><p class="s">Perubahan menu, stok habis, dan pembelian bahan.</p>
 {{range .Notifikasi}}<article class="notice"><div><b>{{.Judul}}</b><small>{{waktu .Waktu}}</small></div><p>{{.Pesan}}</p><form method="post" action="/notifikasi/{{.ID}}/baca"><button class="bt sm">Tandai dibaca</button></form></article>{{else}}<p class="empty">Belum ada notifikasi.</p>{{end}}
 </section>
-<section class="cd"><h3>Akses cepat</h3><div class="quick-links"><a href="/menu">Kelola Menu</a><a href="/stok">Stok Bahan Pokok</a><a href="/stok/tambah">Catat Restock</a><a href="/stok/pemakaian">Catat Pemakaian</a><a href="/laporan">Laporan Harian</a><a href="/kasir/shift">Monitoring Shift</a></div></section>
+<section class="cd"><h3>Analitik penjualan</h3><p class="s">Persentase menu terlaris dan saluran pemesanan.</p>
+<div class="lbl" style="margin-top:1.6rem">Menu paling sering dibeli</div>
+{{if .MenuAnalitik}}<table class="tb" style="margin-top:1rem"><thead><tr><th>Menu</th><th>Terjual</th><th>Persentase</th></tr></thead><tbody>
+{{range .MenuAnalitik}}<tr><td><b>{{.Nama}}</b></td><td>{{.Jumlah}}x</td><td><span class="st ok">{{.Persen}}%</span></td></tr>{{end}}
+</tbody></table>{{else}}<p class="empty" style="padding:1.6rem 0">Belum ada data penjualan menu.</p>{{end}}
+<div class="lbl" style="margin-top:2.4rem">Order via saluran</div>
+{{if .SaluranAnalitik}}<table class="tb" style="margin-top:1rem"><thead><tr><th>Saluran</th><th>Pesanan</th><th>Persentase</th></tr></thead><tbody>
+{{range .SaluranAnalitik}}<tr><td><b>{{.Nama}}</b></td><td>{{.Jumlah}}</td><td><span class="st pr">{{.Persen}}%</span></td></tr>{{end}}
+</tbody></table>{{else}}<p class="empty" style="padding:1.6rem 0">Belum ada data saluran pemesanan.</p>{{end}}
+</section>
 </div>{{end}}

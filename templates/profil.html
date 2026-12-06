@@ -1,6 +1,11 @@
 {{define "content"}}<div class="hd"><div><h1>Profil</h1><p class="sub">Informasi akun dan keamanan.</p></div></div>
-<div class="g"><div><section class="cd"><h3>Informasi akun</h3><p class="s">Data akun yang sedang masuk.</p>
-<div class="kv"><span>Nama</span><b>{{.User.Nama}}</b></div><div class="kv"><span>Email</span><b>{{.User.Email}}</b></div><div class="kv"><span>Peran</span><b><span class="st ok">{{judul .User.Role}}</span></b></div></section>
+{{if .FlashOk}}<div class="ok">{{.FlashOk}}</div>{{end}}
+{{if .FlashErr}}<div class="err">{{.FlashErr}}</div>{{end}}
+<div class="g"><div><form class="cd" method="post" action="/profil"><h3>Informasi akun</h3><p class="s">Perbarui nama dan nomor HP akun yang sedang masuk.</p>
+<div class="field"><label>Nama</label><div class="box sm"><input name="nama" value="{{.User.Nama}}" placeholder="Nama lengkap" required></div></div>
+<div class="field"><label>Nomor HP / WhatsApp</label><div class="box sm"><input name="no_hp" type="tel" value="{{.User.NoHP}}" placeholder="08xxxxxxxxxx"></div></div>
+<div class="kv"><span>Email</span><b>{{.User.Email}}</b></div><div class="kv"><span>Peran</span><b><span class="st ok">{{judul .User.Role}}</span></b></div>
+<div class="ac" style="margin-top:2.4rem"><button class="bt p">Simpan profil</button></div></form>
 {{if eq .User.Role "ADMIN"}}<section class="cd mt"><h3>Kelola akses staf</h3><p class="s">Tambah atau cabut akses kasir.</p>
 {{range .Staf}}<div class="kv"><span>{{.Nama}}<br><small>{{.Email}}</small></span><form method="post" action="/staf/{{.ID}}/hapus" onsubmit="return confirm('Cabut akses staf ini?')"><button class="bt sm d">Cabut akses</button></form></div>{{else}}<p class="empty" style="padding:2rem 0 4rem">Belum ada kasir.</p>{{end}}
 <form method="post" action="/staf" style="margin-top:4rem"><div class="lbl" style="margin-top:0">Tambah kasir</div>

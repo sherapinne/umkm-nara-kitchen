@@ -943,15 +943,49 @@ func main() {
 			"User": map[string]any{
 				"Nama":  user.Username,
 				"Email": user.Email,
+				"NoHP":  user.NoHP,
 				"Role":  user.Role,
 			},
-			"Aktif": "profil",
+			"FlashOk":  r.URL.Query().Get("ok"),
+			"FlashErr": r.URL.Query().Get("err"),
+			"Aktif":    "profil",
 		}
 
 		if err := renderer.RenderApp(w, "profil.html", data); err != nil {
 			log.Println("Gagal menampilkan profil:", err)
 			http.Error(w, "Terjadi kesalahan pada halaman", http.StatusInternalServerError)
 		}
+	})
+
+	// Menyimpan perubahan profil pengguna (nama dan nomor HP).
+	mux.HandleFunc("POST /profil", func(w http.ResponseWriter, r *http.Request) {
+		cookie, err := r.Cookie("nara_session")
+		if err != nil {
+			http.Redirect(w, r, "/login?peran=pembeli", http.StatusSeeOther)
+			return
+		}
+
+		session, err := authService.ValidateSession(r.Context(), cookie.Value)
+		if err != nil {
+			http.Redirect(w, r, "/login?peran=pembeli", http.StatusSeeOther)
+			return
+		}
+
+		nama := strings.TrimSpace(r.FormValue("nama"))
+		noHP := strings.TrimSpace(r.FormValue("no_hp"))
+		if nama == "" {
+			http.Redirect(w, r, "/profil?err=Nama+tidak+boleh+kosong", http.StatusSeeOther)
+			return
+		}
+
+		_, err = pool.Exec(r.Context(), `UPDATE users SET username = $1, no_hp = $2 WHERE id_user = $3`, nama, noHP, session.UserID)
+		if err != nil {
+			log.Println("Gagal memperbarui profil:", err)
+			http.Redirect(w, r, "/profil?err=Gagal+menyimpan+profil", http.StatusSeeOther)
+			return
+		}
+
+		http.Redirect(w, r, "/profil?ok=Profil+berhasil+diperbarui", http.StatusSeeOther)
 	})
 
 	// Menampilkan pesanan masuk dari pelanggan aplikasi.
