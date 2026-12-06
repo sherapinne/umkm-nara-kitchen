@@ -217,82 +217,56 @@ Online payment gateway, automatic ShopeeFood integration, delivery tracking, Goo
 ## Project directory structure
 
 ```text
-sistem-nara-kitchen/
+umkm-nara-kitchen/
 ├── main.go
 ├── go.mod / go.sum
-├── Dockerfile
+├── dockerfile
 ├── compose.yaml
 ├── .env.example
+├── cmd/
+│   └── seedusers/
+│       └── main.go
 ├── static/
+│   ├── assets/
 │   ├── css/
 │   ├── js/
 │   └── vendor/
-│ 
 ├── migrations/
 │   ├── 001_init_schema.sql
-│   └── 002_seed_data.sql
-│ 
+│   ├── 002_seed_data.sql
+│   ├── 003_shift_kasir.sql
+│   ├── 004_kasir_admin.sql
+│   ├── 005_owner_stok.sql
+│   └── 006_admin_kasir_profile.sql
 ├── internal/
-│   ├── db/
-│   │   └── postgres.go
-│   │
-│   ├── middleware/
-│   │   └── auth.go
-│   ├── view/
-│   │   └── renderer.go
-│   │
 │   ├── auth/
 │   │   ├── handler.go
-│   │   ├── service.go
+│   │   ├── repository.go
+│   │   └── service.go
+│   ├── db/
+│   │   └── posgrest.go
+│   ├── middleware/
+│   │   └── auth.go
+│   ├── owner/
+│   │   └── handler.go
+│   ├── shift/
+│   │   ├── handler.go
 │   │   └── repository.go
-│   │
-│   ├── menu/
-│   ├── pesanan/        # Customer cart, WhatsApp handoff, history
+│   └── view/
+│       └── renderer.go
+├── templates/
+│   ├── profil.html
+│   ├── style.html
+│   ├── auth/
+│   ├── component/
 │   ├── kasir/
-│   ├── stok/
-│   └── laporan/
-│ 
-templates/
-├── component/
-│   ├── header.html
-│   ├── sidebar.html
-│   └── footer.html
-│
-├── layout.html
-├── home.html
-├── profil.html
-│
-├── auth/
-│   ├── landing.html
-│   ├── login.html
-│   ├── register.html
-│   ├── lupa_password.html
-│   └── verifikasi_otp.html
-│
-├── menu/
-│   ├── list.html
-│   ├── detail.html
-│   └── form.html
-│
-├── stok/
-│   ├── list.html
-│   ├── detail.html
-│   ├── form.html
-│   └── pemakaian.html
-│
-├── kasir/
-│   ├── transaksi.html
-│   ├── konfirmasi.html
-│   └── riwayat.html
-│
-├── pesanan/
-│   ├── list.html
-│   ├── detail.html
-│   └── form.html
-│
-├── laporan/
-│   └── index.html
-│
+│   ├── laporan/
+│   ├── menu/
+│   ├── owner/
+│   ├── pembeli/
+│   ├── pesanan/
+│   ├── shift/
+│   └── stok/
 ├── assets/
 ├── .agents/
 └── docs/

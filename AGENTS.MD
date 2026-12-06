@@ -4,15 +4,15 @@ Follow these rules on every task in this repository.
 
 ## Mandatory project specifications
 
-Read and follow every normative Markdown specification in the root directory except `README.MD`:
+Read and follow every normative Markdown specification in the root directory except `README.md`:
 
-- [PRD.MD](PRD.MD): product scope, roles and permissions, authentication, business workflows, functional requirements, acceptance criteria, technology stack, and project structure.
-- [DATABASE.MD](DATABASE.MD): Authoritative PostgreSQL 17 schema, table definitions, relationships, constraints, indexes, and data-integrity rules.
-- [DESIGN.MD](DESIGN.MD): Project visual direction, Bootstrap 5.3 foundation, page layouts, responsive behavior, typography, colors, and component styling.
+- [PRD.md](PRD.md): product scope, roles and permissions, authentication, business workflows, functional requirements, acceptance criteria, technology stack, and project structure.
+- [DATABASE.md](DATABASE.md): Authoritative PostgreSQL 17 schema, table definitions, relationships, constraints, indexes, and data-integrity rules.
+- [DESIGN.md](DESIGN.md): Project visual direction, Bootstrap 5.3 foundation, page layouts, responsive behavior, typography, colors, and component styling.
 - [WEBSITE-GUIDELINES.md](WEBSITE-GUIDELINES.md): interface language, validation and error placement, working controls, demo-data transparency, and code/comment quality.
-- [README.md](README.md): project overview, setup information, directory structure, and documentation
+- [README.md](README.md): project overview, setup information, directory structure, and documentation.
 
-For Go coding style, `http.ServeMux` route registration, and `html/template` composition patterns, refer to `references/go-class/` as a structural reference while following the rules in `PRD.MD` and `DESIGN.MD`.
+For Go coding style, `http.ServeMux` route registration, and `html/template` composition patterns, refer to `references/go-class/` as a structural reference while following the rules in `PRD.md` and `DESIGN.md`.
 
 ## Strict restrictions
 

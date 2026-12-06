@@ -206,15 +206,23 @@ Unique constraint: `UNIQUE (id_menu, id_bahan)`.
 
 | File | Content |
 | :--- | :--- |
-| `migrations/001_init_schema.sql` | All 12 tables, constraints, and indexes |
+| `migrations/001_init_schema.sql` | Core 12 tables, constraints, and indexes |
 | `migrations/002_seed_data.sql` | Channels, categories, menu, and demo accounts |
+| `migrations/003_shift_kasir.sql` | Cashier shift tracking table (`shift_kasir`) |
+| `migrations/004_kasir_admin.sql` | Cashier admin table (`admin_kasir`) |
+| `migrations/005_owner_stok.sql` | Owner stock & menu-ingredient tables (`menu_bahan`, `perubahan_status_menu`, `notifikasi_owner`) |
+| `migrations/006_admin_kasir_profile.sql` | Profile field updates for `admin_kasir` |
 
-Create the database and run both files once, in order:
+Create the database and run the migration files in order:
 
 ```bash
 createdb -U postgres nara_kitchen
 psql -U postgres -d nara_kitchen -v ON_ERROR_STOP=1 -f migrations/001_init_schema.sql
 psql -U postgres -d nara_kitchen -v ON_ERROR_STOP=1 -f migrations/002_seed_data.sql
+psql -U postgres -d nara_kitchen -v ON_ERROR_STOP=1 -f migrations/003_shift_kasir.sql
+psql -U postgres -d nara_kitchen -v ON_ERROR_STOP=1 -f migrations/004_kasir_admin.sql
+psql -U postgres -d nara_kitchen -v ON_ERROR_STOP=1 -f migrations/005_owner_stok.sql
+psql -U postgres -d nara_kitchen -v ON_ERROR_STOP=1 -f migrations/006_admin_kasir_profile.sql
 ```
 
 Demo accounts for local use only: `owner` / `owner123` and `kasir` / `kasir123`. Change them before any real use.
@@ -230,23 +238,35 @@ erDiagram
     users |o--o{ pesanan : handles
     users ||--o{ stok_masuk_keluar : records
     users ||--o{ pengeluaran : records
+    users ||--o{ shift_kasir : opens
+    users ||--o{ perubahan_status_menu : changes
+    users |o--o{ notifikasi_owner : notifies
+    shift_kasir |o--o{ pesanan : includes
+    admin_kasir |o--o{ pesanan : processes
     kategori_menu ||--o{ menu : groups
     saluran_pemesanan ||--o{ pesanan : sources
     pesanan ||--|{ detail_pesanan : contains
     menu ||--o{ detail_pesanan : ordered_as
     menu ||--o{ resep : requires
+    menu ||--o{ menu_bahan : maps_to
+    menu ||--o{ perubahan_status_menu : logs_status
+    menu |o--o{ notifikasi_owner : triggers
     bahan_baku ||--o{ resep : used_in
+    bahan_baku ||--o{ menu_bahan : used_in
     bahan_baku ||--o{ batch_bahan : received_as
     bahan_baku ||--o{ stok_masuk_keluar : tracked_in
+    bahan_baku |o--o{ notifikasi_owner : triggers
     batch_bahan ||--o{ stok_masuk_keluar : changed_by
 ```
 
 ### Cardinality summary
 
-1. One user has many sessions, stock movements, and expenses.
+1. One user has many sessions, stock movements, expenses, cashier shifts, and menu status changes.
 2. One user can place or handle many orders; both links are optional on an order.
-3. One category has many menu items.
-4. One channel has many orders.
-5. One order has one or more lines (enforced by the service); one menu item appears in many lines.
-6. `menu` and `bahan_baku` are many-to-many through `resep`.
-7. One material has many batches and movements; one batch has many movements.
+3. One cashier shift (`shift_kasir`) and one cashier admin (`admin_kasir`) can be linked to many orders (optional).
+4. One category has many menu items.
+5. One channel has many orders.
+6. One order has one or more lines (enforced by the service); one menu item appears in many lines.
+7. `menu` and `bahan_baku` are many-to-many through `resep` and `menu_bahan`.
+8. One material has many batches and movements; one batch has many movements.
+9. `notifikasi_owner` can optionally reference `bahan_baku`, `menu`, and `users`.
