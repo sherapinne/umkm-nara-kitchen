@@ -1,0 +1,4 @@
+{{define "layout"}}<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nara’s Kitchen</title>{{template "css"}}</head>
+<body>{{if eq .User.Role "pelanggan"}}<div class="pw">{{template "topbar" .}}<main class="pm">{{template "header" .}}{{template "content" .}}{{template "footer" .}}</main></div>
+{{else}}<aside class="side grad">{{template "sidebar" .}}</aside><main class="pg">{{template "header" .}}{{template "content" .}}{{template "footer" .}}</main>{{end}}</body></html>{{end}}

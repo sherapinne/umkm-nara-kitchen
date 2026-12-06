@@ -1,0 +1,14 @@
+{{define "content"}}
+<div class="hd"><div><h1>Dashboard Pemilik</h1><p class="sub">Ringkasan operasional Nara's Kitchen hari ini.</p></div><a class="bt p" href="/stok">Pantau stok bahan</a></div>
+<div class="stats">
+<div class="stat"><small>Penjualan hari ini</small><b>{{rp .Penjualan}}</b></div>
+<div class="stat"><small>Total menu</small><b>{{.TotalMenu}}</b></div>
+<div class="stat"><small>Menu tidak tersedia</small><b>{{.MenuOff}}</b></div>
+<div class="stat"><small>Bahan perlu perhatian</small><b>{{.StokMenipis}}</b></div>
+</div>
+<div class="g owner-grid">
+<section class="cd"><h3>Notifikasi operasional <span class="tag">{{.JumlahNotif}} belum dibaca</span></h3><p class="s">Perubahan menu, stok habis, dan pembelian bahan.</p>
+{{range .Notifikasi}}<article class="notice"><div><b>{{.Judul}}</b><small>{{waktu .Waktu}}</small></div><p>{{.Pesan}}</p><form method="post" action="/notifikasi/{{.ID}}/baca"><button class="bt sm">Tandai dibaca</button></form></article>{{else}}<p class="empty">Belum ada notifikasi.</p>{{end}}
+</section>
+<section class="cd"><h3>Akses cepat</h3><div class="quick-links"><a href="/menu">Kelola Menu</a><a href="/stok">Stok Bahan Pokok</a><a href="/stok/tambah">Catat Restock</a><a href="/stok/pemakaian">Catat Pemakaian</a><a href="/laporan">Laporan Harian</a><a href="/kasir/shift">Monitoring Shift</a></div></section>
+</div>{{end}}

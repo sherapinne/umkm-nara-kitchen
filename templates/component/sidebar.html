@@ -1,0 +1,62 @@
+{{define "sidebar"}}
+    <div class="logo">
+        <img src="/static/assets/logo.png" alt="">
+        <span>Nara’s Kitchen</span>
+    </div>
+
+    <nav>
+        {{if eq .User.Role "pelanggan"}}
+        <a href="/pesan" class="{{if eq .Aktif "pesan"}}act{{end}}"><img src="/static/assets/nav-menu.png" alt="">Pesan menu</a>
+        <a href="/pesanan-saya" class="{{if eq .Aktif "pesanan"}}act{{end}}"><img src="/static/assets/nav-riwayat.png" alt="">Pesanan saya</a>
+        {{else}}
+            {{if eq .User.Role "kasir"}}
+            <a href="/kasir/pesanan-masuk" class="{{if eq .Aktif "pesanan-masuk"}}act{{end}}"><img src="/static/assets/nav-riwayat.png" alt="">Pesanan Masuk</a>
+            <a href="/kasir/transaksi" class="{{if eq .Aktif "kasir"}}act{{end}}"><img src="/static/assets/nav-kasir.png" alt="">Kasir</a>
+            <a href="/kasir/riwayat" class="{{if eq .Aktif "riwayat"}}act{{end}}"><img src="/static/assets/nav-riwayat.png" alt="">Riwayat pesanan</a>
+            <a href="/kasir/shift" class="{{if eq .Aktif "shift"}}act{{end}}"><img src="/static/assets/nav-kasir.png" alt="">Shift Kasir</a>
+            {{else if eq .User.Role "owner"}}
+            <a href="/owner" class="{{if eq .Aktif "dashboard"}}act{{end}}"><img src="/static/assets/nav-laporan.png" alt="">Dashboard</a>
+            <a href="/kasir/shift" class="{{if eq .Aktif "monitoring"}}act{{end}}"><img src="/static/assets/nav-kasir.png" alt="">Monitoring Shift</a>
+            {{end}}
+            <a href="/menu" class="{{if eq .Aktif "menu"}}act{{end}}"><img src="/static/assets/nav-menu.png" alt="">Kelola menu</a>
+            <a href="/stok" class="{{if eq .Aktif "stok"}}act{{end}}"><img src="/static/assets/nav-stok.png" alt="">Stok bahan</a>
+            {{if eq .User.Role "owner"}}
+            <a href="/laporan" class="{{if eq .Aktif "laporan"}}act{{end}}"><img src="/static/assets/nav-laporan.png" alt="">Laporan harian</a>
+            {{end}}
+        {{end}}
+        <a href="/profil" class="{{if eq .Aktif "profil"}}act{{end}}"><img src="/static/assets/nav-profil.svg" alt="">Profil</a>
+    </nav>
+
+    <form method="post" action="/logout" class="who">
+        <b>{{.User.Nama}}</b>
+        <small>
+            Anda masuk sebagai {{lower .User.Role}}
+        </small>
+        <button class="exit-hint">
+            Keluar akun &rarr;
+        </button>
+    </form>
+    {{end}}
+
+{{define "topbar"}}
+    <header class="tp">
+        <div>
+            <b>Nara’s Kitchen</b>
+            <span class="jam">Buka hari ini • 09.00 – 21.00 WIB</span>
+        </div>
+        <nav>
+            <a href="/pesan" class="{{if eq .Aktif "pesan"}}act{{end}}">
+                Pesan menu
+            </a>
+            <a href="/pesanan-saya" class="{{if eq .Aktif "pesanan"}}act{{end}}">
+                Pesanan saya
+            </a>
+            <a href="/profil" class="{{if eq .Aktif "profil"}}act{{end}}">
+                Profil
+            </a>
+            <form method="post" action="/logout">
+                <button>Keluar</button>
+            </form>
+        </nav>
+    </header>
+{{end}}

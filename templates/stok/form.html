@@ -1,0 +1,11 @@
+{{define "content"}}
+<div class="hd"><div><h1>Tambah Item Stok Bahan</h1><p class="sub">Catat pembelian bahan atau restock. Setiap pembelian menjadi batch baru.</p></div><a class="bt" href="/stok">Kembali ke stok</a></div>
+<section class="cd"><form method="post" action="/stok/tambah" class="form-grid">
+<label class="wide">Bahan<select name="id_bahan" required><option value="">Pilih bahan</option>{{range .Bahan}}<option value="{{.ID}}">{{.Nama}} ({{.Satuan}}) — stok {{printf "%.3f" .Jumlah}}</option>{{end}}</select></label>
+<label>Jumlah dibeli<input type="number" name="jumlah" min="0.001" step="0.001" required></label>
+<label>Harga pembelian (Rp)<input type="number" name="harga_beli" min="0" value="0" required></label>
+<label>Tanggal kedaluwarsa (opsional)<input type="date" name="tanggal_kedaluwarsa"></label>
+
+<label class="wide">Keterangan<textarea name="catatan" placeholder="Contoh: restock karena ayam habis saat operasional"></textarea></label>
+<p class="s wide">Petugas pencatat: akun {{lower .User.Role}} yang sedang login. Batch akan diprioritaskan sesuai FEFO.</p>
+<button class="bt p">Simpan restock</button></form></section>{{end}}

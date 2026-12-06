@@ -1,0 +1,85 @@
+
+{{define "content"}}
+<h1>Detail Pesanan</h1>
+<p class="sub">Informasi lengkap pesanan kamu.</p>
+
+<section class="cd mt">
+    <div class="hd">
+        <div>
+            <h3>{{.Pesanan.Kode}}</h3>
+            <p class="s" style="margin-bottom:0">
+                {{waktu .Pesanan.Waktu}}
+            </p>
+        </div>
+
+        <div class="sts">
+            <span class="st {{stcls .Pesanan.Status}}">
+                {{judul .Pesanan.Status}}
+            </span>
+
+            {{if eq .Pesanan.StatusPembayaran "LUNAS"}}
+                <span class="st ok">Lunas</span>
+            {{else}}
+                <span class="st pr">Belum bayar</span>
+            {{end}}
+        </div>
+    </div>
+
+    <h3 style="margin-top:2rem">Rincian Pesanan</h3>
+
+    {{range .Pesanan.Items}}
+    <div class="kv">
+        <span>
+            {{.Nama}}
+            <br>
+            <small>{{.Qty}} x {{rp .Harga}}</small>
+        </span>
+        <b>{{rp .Subtotal}}</b>
+    </div>
+    {{end}}
+
+    <div class="kv tot">
+        <span>Total Pembelian</span>
+        <b>{{rp .Pesanan.Total}}</b>
+    </div>
+</section>
+
+<section class="cd mt">
+    <h3>Informasi Pelanggan</h3>
+
+    <div class="kv">
+        <span>Nama pelanggan</span>
+        <b>{{.Pesanan.NamaPelanggan}}</b>
+    </div>
+
+    <div class="kv">
+        <span>Nomor WhatsApp</span>
+        <b>{{.Pesanan.NoHP}}</b>
+    </div>
+</section>
+
+<section class="cd mt">
+    <h3>Informasi Pengambilan</h3>
+
+    <div class="kv">
+        <span>Metode pengambilan</span>
+        <b>{{.Pesanan.MetodePengambilan}}</b>
+    </div>
+
+    {{if .Pesanan.AlamatPengiriman}}
+    <div class="kv">
+        <span>Alamat pengiriman</span>
+        <b>{{.Pesanan.AlamatPengiriman}}</b>
+    </div>
+    {{end}}
+
+    <div class="kv">
+        <span>Catatan</span>
+        <b>{{if .Pesanan.Catatan}}{{.Pesanan.Catatan}}{{else}}Tidak ada catatan{{end}}</b>
+    </div>
+</section>
+
+<div class="ac" style="margin-top:2rem;justify-content:flex-start">
+    <a class="bt" href="/pesanan-saya">Kembali ke Pesanan Saya</a>
+</div>
+{{end}}

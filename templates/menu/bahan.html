@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="hd"><div><h1>Bahan untuk {{.MenuNama}}</h1><p class="sub">Pilih bahan yang digunakan oleh menu ini. Takaran resep tidak ditentukan.</p></div><a class="bt" href="/menu">Kembali ke menu</a></div>
+<section class="cd"><form method="post" action="/menu/{{.MenuID}}/bahan" class="form-grid">
+{{range .Bahan}}<label class="check-material"><input type="checkbox" name="id_bahan" value="{{.ID}}" {{if .Dipilih}}checked{{end}}> <span>{{.Nama}} ({{.Satuan}})</span></label>{{else}}<p class="empty wide">Belum ada data bahan. Tambahkan bahan terlebih dahulu di halaman stok.</p>{{end}}
+<button class="bt p">Simpan relasi bahan</button></form></section>{{end}}

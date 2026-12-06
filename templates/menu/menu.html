@@ -1,0 +1,14 @@
+{{define "content"}}<div class="hd"><div><h1>Kelola Menu</h1><p class="sub">Perubahan langsung tampil di web pelanggan dan layar kasir.</p></div></div>
+<div class="g w"><div><section class="cd"><h3>Daftar menu</h3><p class="s">Menu yang terdaftar di sistem.</p>
+<table class="tb"><tr><th></th><th>Menu</th><th>Harga (Rp)</th><th>Status</th><th></th></tr>
+{{range .Produk}}<tr><td>{{with foto .Nama}}<img class="th" src="/static/assets/{{.}}" alt="">{{else}}<div class="nofoto-s">🍽</div>{{end}}</td>
+<td><input class="in" name="nama" value="{{.Nama}}" form="u{{.ID}}"><small>{{.Kategori}}</small></td>
+<td><input class="in num" name="harga" type="number" min="1" value="{{.Harga}}" form="u{{.ID}}"></td>
+<td><span class="st {{if .Aktif}}ok{{else}}bad{{end}}">{{if .Aktif}}Tersedia{{else}}Habis{{end}}</span></td>
+<td><div class="aksi"><form id="u{{.ID}}" method="post" action="/menu/{{.ID}}/ubah"><button class="bt sm p">Simpan</button></form><form method="post" action="/menu/{{.ID}}/toggle"><button class="bt sm">{{if .Aktif}}Tandai habis{{else}}Aktifkan{{end}}</button></form><form method="post" action="/menu/{{.ID}}/hapus" onsubmit="return confirm('Hapus menu ini?')"><button class="bt sm d">Hapus</button></form></div></td></tr>
+{{else}}<tr><td colspan="5">Belum ada menu.</td></tr>{{end}}</table></section></div>
+<div class="col"><form class="cd" method="post" action="/menu"><h3>Tambah menu</h3><p class="s">Menu baru langsung muncul di kasir dan web pelanggan.</p>
+<div class="field"><label>Nama menu</label><div class="box sm"><input name="nama" placeholder="Contoh: Rice Bowl Ayam Teriyaki" required></div></div>
+<div class="field"><label>Kategori</label><div class="box sm"><input name="kategori" list="ks" placeholder="Makanan, Snack, Minuman" required><datalist id="ks"><option>Makanan</option><option>Snack</option><option>Minuman</option></datalist></div></div>
+<div class="field"><label>Harga (Rp)</label><div class="box sm"><input name="harga" type="number" min="1" placeholder="15000" required></div></div>
+<div class="ac" style="margin-top:0"><button class="bt p">Tambah menu</button></div></form></div></div>{{end}}

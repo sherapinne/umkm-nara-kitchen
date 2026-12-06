@@ -1,0 +1,9 @@
+{{define "page"}}<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daftar – Nara’s Kitchen</title>{{template "css"}}</head>
+<body><div class="auth"><section class="brand-panel grad"><img src="/static/assets/logo-big.png" alt=""><h2>Nara’s Kitchen</h2></section>
+<section class="form-pane"><form class="form" method="post" action="/register"><h1>Buat akun baru</h1><p class="sub">Daftar sebagai pembeli untuk memesan menu Nara’s Kitchen.</p>
+{{if .Galat}}<div class="err">{{.Galat}}</div>{{end}}
+<div class="field"><label for="nama">Nama</label><div class="box"><input id="nama" name="nama" value="{{.Nama}}" placeholder="Nama kamu" required autofocus></div></div>
+<div class="field"><label for="email">Email</label><div class="box"><input id="email" name="email" type="email" value="{{.Email}}" placeholder="nama@email.com" required></div></div>
+<div class="field"><label for="pw">Password (min. 8 karakter)</label><div class="box"><input id="pw" name="password" type="password" minlength="8" placeholder="Buat password" required><img src="/static/assets/eye.svg" alt="Tampilkan password" style="cursor:pointer" onclick="var p=document.getElementById('pw');p.type=p.type==='password'?'text':'password'"></div></div>
+<button class="btn p">Daftar</button>
+<p class="signup">Sudah punya akun? <a href="/login?peran=pembeli">Masuk</a></p></form></section></div></body></html>{{end}}

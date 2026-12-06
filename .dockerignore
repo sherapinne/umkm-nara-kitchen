@@ -1,0 +1,8 @@
+.git
+.gitignore
+.env
+.env.local
+docs/
+*.md
+.agents/
+*.exe

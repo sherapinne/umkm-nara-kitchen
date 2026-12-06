@@ -1,0 +1,14 @@
+{{define "content"}}<div class="hd"><div><h1>Profil</h1><p class="sub">Informasi akun dan keamanan.</p></div></div>
+<div class="g"><div><section class="cd"><h3>Informasi akun</h3><p class="s">Data akun yang sedang masuk.</p>
+<div class="kv"><span>Nama</span><b>{{.User.Nama}}</b></div><div class="kv"><span>Email</span><b>{{.User.Email}}</b></div><div class="kv"><span>Peran</span><b><span class="st ok">{{judul .User.Role}}</span></b></div></section>
+{{if eq .User.Role "ADMIN"}}<section class="cd mt"><h3>Kelola akses staf</h3><p class="s">Tambah atau cabut akses kasir.</p>
+{{range .Staf}}<div class="kv"><span>{{.Nama}}<br><small>{{.Email}}</small></span><form method="post" action="/staf/{{.ID}}/hapus" onsubmit="return confirm('Cabut akses staf ini?')"><button class="bt sm d">Cabut akses</button></form></div>{{else}}<p class="empty" style="padding:2rem 0 4rem">Belum ada kasir.</p>{{end}}
+<form method="post" action="/staf" style="margin-top:4rem"><div class="lbl" style="margin-top:0">Tambah kasir</div>
+<div class="field"><label>Nama</label><div class="box sm"><input name="nama" placeholder="Nama kasir" required></div></div>
+<div class="field"><label>Email</label><div class="box sm"><input name="email" type="email" placeholder="kasir@email.com" required></div></div>
+<div class="field"><label>Password (min. 8 karakter)</label><div class="box sm"><input name="password" minlength="8" placeholder="Buat password" required></div></div>
+<div class="ac" style="margin-top:0"><button class="bt p">Tambah kasir</button></div></form></section>{{end}}</div>
+<div class="col"><form class="cd" method="post" action="/profil/sandi"><h3>Ubah password</h3><p class="s">Gunakan password baru minimal 8 karakter.</p>
+<div class="field"><label>Password lama</label><div class="box sm"><input name="lama" type="password" placeholder="Password lama" required></div></div>
+<div class="field"><label>Password baru</label><div class="box sm"><input name="baru" type="password" minlength="8" placeholder="Password baru" required></div></div>
+<div class="ac" style="margin-top:0"><button class="bt p">Simpan</button></div></form></div></div>{{end}}

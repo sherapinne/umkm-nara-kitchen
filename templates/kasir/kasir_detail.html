@@ -1,0 +1,151 @@
+{{define "content"}}
+{{with .T}}
+    <div class="hd">
+        <div>
+            <h1>{{.Kode}}</h1>
+            <p class="sub">{{waktu .Waktu}} · {{.Sumber}}{{if .Pemesan}} · {{.Pemesan}}{{end}}</p>
+        </div>
+        <div class="sts">
+            <span class="st {{stcls .Status}}">{{judul .Status}}</span>
+            {{if .Dibayar}}
+                <span class="st ok">Lunas · {{metode .Metode}}</span>
+            {{else}}
+                <span class="st pr">Belum bayar</span>
+            {{end}}
+        </div>
+    </div>
+<div class="g">
+    <div>
+        <section class="cd">
+            <h3>Rincian pesanan</h3>
+            <p class="s">Menu yang dipesan pelanggan.</p>
+            <table class="tb">
+                <tr>
+                    <th>Menu</th>
+                    <th>Jumlah</th>
+                    <th>Subtotal</th>
+                </tr>
+                {{range .Items}}
+                <tr>
+                    <td><b>{{.Nama}}</b><br><small>{{rp .Harga}} / porsi</small></td>
+                    <td>{{.Qty}}x</td>
+                    <td>{{rp .Subtotal}}</td>
+                </tr>
+                {{end}}
+            </table>
+            <div class="kv tot">
+                <span>Total pembelian</span>
+                <b>{{rp .Total}}</b>
+            </div>
+    </section>
+</div>
+
+<div class="col">
+    <section class="cd">
+        <h3>Info pesanan</h3>
+        <p class="s">Ringkasan transaksi.</p>
+        <div class="kv">
+            <span>Nomor pesanan</span>
+            <b>{{.Kode}}</b>
+        </div>
+        <div class="kv">
+            <span>Sumber pesanan</span>
+            <b>{{.Sumber}}</b>
+        </div>
+        {{if .Pemesan}}
+            <div class="kv">
+                <span>Pemesan</span>
+                <b>{{.Pemesan}}</b>
+            </div>
+            <div class="kv">
+                <span>WhatsApp</span>
+                <b>{{.WA}}</b>
+            </div>
+        {{end}}
+        <div class="kv">
+            <span>Metode pembayaran</span>
+            <b>{{metode .Metode}}</b>
+        </div>
+        <div class="kv">
+            <span>Status pembayaran</span>
+            <b>{{if .Dibayar}}Lunas{{else}}Belum dibayar{{end}}</b>
+        </div>
+            {{if and .Dibayar (eq .Metode "TUNAI")}}
+                <div class="kv">
+                    <span>Uang diterima</span>
+                    <b>{{rp .Terima}}</b>
+                </div>
+            {{end}}
+            {{if .Catatan}}
+            <div class="kv">
+                <span>Catatan</span>
+                <b>{{.Catatan}}</b>
+            </div>
+            {{end}}
+
+            {{if eq .Status "DIBATALKAN"}}
+                {{if .AlasanBatal}}
+                <div class="kv">
+                    <span>Alasan pembatalan</span>
+                    <b>{{.AlasanBatal}}</b>
+                </div>
+                {{end}}
+            {{end}}
+    </section>
+
+<div>
+<div class="ac noprint">
+    <a class="bt" href="/kasir/riwayat">← Riwayat</a>
+    <button type="button" class="bt" onclick="print()">Cetak struk</button>
+
+    {{if eq .Status "MENUNGGU_KONFIRMASI"}}
+    <form method="post" action="/kasir/pesanan-masuk/{{.ID}}/terima"
+          onsubmit="return confirm('Terima dan proses pesanan ini?')">
+        <button class="bt p">Konfirmasi Pesanan</button>
+    </form>
+    {{end}}
+
+    {{if ne .Status "DIBATALKAN"}}
+    <div>
+        <button type="button" class="bt d"
+                onclick="document.getElementById('form-batal').hidden = false; this.hidden = true;">
+            Batalkan Pesanan
+        </button>
+
+        <form id="form-batal" method="post"
+            action="/transaksi/{{.ID}}/batal" hidden
+            onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?')">
+
+            <label for="alasan_batal">Alasan pembatalan</label>
+
+            <input
+                type="text"
+                id="alasan_batal"
+                name="alasan_batal"
+                placeholder="Contoh: Stok bahan habis"
+                maxlength="255"
+                required
+            >
+
+            <button type="submit" class="bt d">
+                Konfirmasi Pembatalan
+            </button>
+
+            <button type="button" class="bt"
+                    onclick="document.getElementById('form-batal').hidden = true;
+                            document.querySelector('#form-batal').previousElementSibling.hidden = false;">
+                Kembali
+            </button>
+        </form>
+    </div>
+    {{end}}
+
+    {{if eq .Status "DIPROSES"}}
+        <form method="post" action="/transaksi/{{.ID}}/selesai">
+            <button class="bt p">Tandai selesai</button>
+        </form>
+    {{end}}
+</div>
+</div>
+{{end}}
+{{end}}

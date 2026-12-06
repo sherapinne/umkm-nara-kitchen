@@ -1,0 +1,72 @@
+{{define "content"}}
+    <h1>
+        Pesanan Saya
+    </h1>
+    <p class="sub">Status pesanan yang sudah kamu kirim.</p>
+{{range .Daftar}}
+<section class="cd mt">
+    <div class="hd">
+        <div>
+            <h3>
+                {{.Kode}}
+            </h3>
+            <p class="s" style="margin-bottom:0">
+                {{waktu .Waktu}}
+            </p>
+        </div>
+        
+        <div class="sts">
+            <span class="st 
+                {{stcls .Status}}">{{judul .Status}}
+            </span>
+            {{if .Dibayar}}
+                <span class="st ok">Lunas</span>
+            {{else}}
+                <span class="st pr">Belum bayar</span>
+            {{end}}
+        </div>
+    </div>
+
+    <div style="margin-top:3rem">
+        {{range .Items}}
+            <div class="kv">
+                <span>{{.Nama}}
+                    <br>
+                    <small>
+                        {{.Qty}} x {{rp .Harga}}
+                    </small>
+                </span>
+                <b>
+                    {{rp .Subtotal}}
+                </b>
+            </div>
+        {{end}}
+
+        <div class="kv tot">
+            <span>Total pembelian</span>
+            <b>{{rp .Total}}</b>
+        </div>
+
+        <div class="ac" style="margin-top:1.5rem;justify-content:flex-start">
+            <a class="bt p" href="/pesanan-saya/{{.ID}}">
+                Lihat Detail
+            </a>
+        </div>
+    </div>
+</section>
+{{else}}
+<section class="cd mt">
+    <h3>
+        Belum ada pesanan
+    </h3>
+    <p class="s">
+        Pesananmu akan tampil di sini setelah dikirim.
+    </p>
+    <div class="ac" style="margin-top:0;justify-content:flex-start">
+        <a class="bt p" href="/pesan">
+            Pesan sekarang
+        </a>
+    </div>
+</section>
+{{end}}
+{{end}}

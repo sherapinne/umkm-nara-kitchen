@@ -102,7 +102,7 @@ The exact commands depend on the committed compose.yaml and available migrations
 2. Start the database and application using Docker Compose:
 docker compose up --build
 
-3. Open http://localhost:8000 (or the port configured in .env).
+3. Open http://localhost:8080 (or the port configured in .env).
 To run the Go binary directly after PostgreSQL is running and migrations have been applied:
 go run .
 Do not use Live Server to run this application because pages are rendered by the Go server.

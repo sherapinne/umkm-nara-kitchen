@@ -1,0 +1,161 @@
+
+{{define "css"}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=DM+Sans:opsz,wght@9..40,400;9..40,700&display=swap" rel="stylesheet">
+    <link rel="icon" href="/static/assets/logo.png">
+    <link rel="stylesheet" href="/static/css/style.css?v=2">
+{{end}}
+
+{{define "foto"}}
+    {{with foto .Nama}}
+        <img src="/static/assets/{{.}}" alt="">
+    {{else}}<span class="nofoto">🍽</span>
+{{end}}{{end}}
+
+{{/* Kartu menu untuk layar kasir */}}
+{{define "kartu"}}
+<div class="card mc {{if not .Aktif}}out{{end}}" data-kat="{{.Kategori}}"{{if .Aktif}} data-id="{{.ID}}" data-nama="{{.Nama}}" data-harga="{{.Harga}}"{{end}}>
+<div class="photo">{{template "foto" .}}{{if .Aktif}}<span class="badge" hidden>0</span>{{else}}<span class="habis">Habis</span>{{end}}</div>
+<div class="info"><h3>{{.Nama}}</h3><div class="price">{{rp .Harga}}</div>
+<div class="act-row">{{if .Aktif}}<button type="button" class="add" data-action="tambah" data-id="{{.ID}}">Tambahkan</button><div class="step"><button type="button" data-action="kurang" data-id="{{.ID}}">−</button><span class="q">0</span><button type="button" class="plus" data-action="tambah" data-id="{{.ID}}">+</button></div>{{else}}<button type="button" class="add" disabled>Tidak tersedia</button>{{end}}</div></div></div>{{end}}
+
+{{/* Kartu menu untuk halaman pembeli */}}
+{{define "kartup"}}
+<div class="pc mc {{if not .Aktif}}out{{end}}" data-kat="{{.Kategori}}"{{if .Aktif}} data-id="{{.ID}}" data-nama="{{.Nama}}" data-harga="{{.Harga}}"{{end}}>
+<div class="photo">{{template "foto" .}}{{if .Aktif}}
+    <span class="badge" hidden>0</span>{{end}}
+</div>
+<h3>{{.Nama}}</h3>
+    <p class="kat">{{.Kategori}}</p>
+    <b class="price2">{{rp .Harga}}</b>
+    {{if .Aktif}}<button type="button" class="add" data-action="tambah" data-id="{{.ID}}">Tambah</button>
+    <div class="step">
+        <button type="button" data-action="kurang" data-id="{{.ID}}">−</button>
+        <span class="q">0</span>
+        <button type="button" class="plus" data-action="tambah" data-id="{{.ID}}">+</button>
+    </div>{{else}}<button type="button" class="add" disabled>Habis</button>{{end}}</div>{{end}}
+
+{{/* Chip kategori; dipakai kasir dan pembeli */}}
+{{define "kategori"}}<div class="chips"><button type="button" class="chip on" data-filter="Semua">Semua</button><button type="button" class="chip" data-filter="Makanan">Makanan</button><button type="button" class="chip" data-filter="Snack">Snack</button><button type="button" class="chip" data-filter="Minuman">Minuman</button></div>{{end}}
+
+{{define "jskeranjang"}}<script>
+const cart = {};
+const R = n => 'Rp ' + n.toLocaleString('id-ID');
+const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+function ubah(id, d) {
+    cart[id] = Math.max(0, (cart[id] || 0) + d);
+    draw();
+}
+
+function hapus(id) {
+    cart[id] = 0;
+    draw();
+}
+
+function kosongkan() {
+    if (!(window.TOTAL > 0)) return;
+
+    if (confirm('Kosongkan pesanan saat ini?')) {
+        for (const k in cart) {
+            cart[k] = 0;
+        }
+        draw();
+    }
+}
+
+function saring(kat, b) {
+    document.querySelectorAll('.mc').forEach(c => {
+        c.style.display = (kat === 'Semua' || c.dataset.kat === kat) ? '' : 'none';
+    });
+
+    if (b) {
+        b.parentNode.querySelectorAll('.chip').forEach(x => {
+            x.classList.toggle('on', x === b);
+        });
+    }
+}
+
+function pilih(f, v, b) {
+    document.getElementById(f).value = v;
+    b.parentNode.querySelectorAll('button').forEach(x => {
+        x.classList.toggle('on', x === b);
+    });
+
+    if (window.hitung) hitung();
+}
+
+function draw() {
+    let t = 0, n = 0, m = 0, h = '', l = '';
+
+    document.querySelectorAll('.mc[data-id]').forEach(c => {
+        const id = c.dataset.id;
+        const q = cart[id] || 0;
+        const hg = +c.dataset.harga;
+
+        c.querySelector('.q').textContent = q;
+        c.classList.toggle('sel', q > 0);
+
+        const bd = c.querySelector('.badge');
+        if (bd) {
+            bd.textContent = q;
+            bd.hidden = !q;
+        }
+
+        if (q) {
+            t += q * hg;
+            n += q;
+            m++;
+
+            l += baris(id, c.dataset.nama, q, hg);
+            h += '<input type="hidden" name="produk_id" value="' + id + '">' +
+                 '<input type="hidden" name="qty" value="' + q + '">';
+        }
+    });
+
+    const lines = document.getElementById('lines');
+    if (lines) {
+        lines.innerHTML = l || '<p class="empty">Belum ada menu dipilih.</p>';
+    }
+
+    const hid = document.getElementById('hid');
+    if (hid) hid.innerHTML = h;
+
+    const total = document.getElementById('total');
+    if (total) total.textContent = R(t);
+
+    const ct = document.getElementById('count');
+    if (ct) ct.textContent = n;
+
+    const rg = document.getElementById('ringkas');
+    if (rg) rg.textContent = m + ' menu dipilih • ' + n + ' porsi';
+
+    window.TOTAL = t;
+
+    if (window.hitung) hitung();
+}
+
+/* Event listener untuk tombol tambah, kurang, dan kategori */
+document.addEventListener('click', function(event) {
+    const actionButton = event.target.closest('[data-action]');
+
+    if (actionButton) {
+        const id = Number(actionButton.dataset.id);
+
+        if (actionButton.dataset.action === 'tambah') {
+            ubah(id, 1);
+        } else if (actionButton.dataset.action === 'kurang') {
+            ubah(id, -1);
+        }
+    }
+
+    const filterButton = event.target.closest('[data-filter]');
+
+    if (filterButton) {
+        saring(filterButton.dataset.filter, filterButton);
+    }
+});
+
+document.addEventListener('DOMContentLoaded', draw);
+</script>{{end}}

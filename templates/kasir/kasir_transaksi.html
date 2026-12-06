@@ -1,0 +1,131 @@
+{{define "content"}}
+    <form method="post" action="/kasir/transaksi" class="kasir">
+        <section class="kmain">
+            <h1>
+                Menu Restoran
+            </h1>
+            <p class="sub">
+                Pilih menu yang dipesan pelanggan di outlet.
+            </p>
+
+            {{template "kategori"}}
+            <div class="menus">
+                {{range .Produk}}{{template "kartu" .}}{{end}}
+            </div>
+            <p class="note">
+                Menu bertanda “Habis” dinonaktifkan dari Kelola menu dan tidak bisa dipilih.
+            </p>
+        </section>
+
+        <aside class="cart">
+            <h2>
+                Pesanan saat ini
+            </h2>
+            <div class="lbl">
+                Sumber pesanan
+            </div>
+
+            <div class="src">
+                <input type="hidden" name="sumber" id="sumber" value="Outlet">
+
+                <button type="button" onclick="pilih('sumber','Aplikasi',this)">
+                    Aplikasi
+                </button>
+
+                <button type="button" onclick="pilih('sumber','WhatsApp',this)">
+                    WhatsApp
+                </button>
+
+                <button type="button" onclick="pilih('sumber','ShopeeFood',this)">
+                    ShopeeFood
+                </button>
+
+                <button type="button" class="on" onclick="pilih('sumber','Outlet',this)">
+                    Outlet (walk-in)
+                </button>
+            </div>
+            <div class="items" id="lines"></div>
+            <div id="hid"></div>
+            <div class="sum">
+                <div class="r">
+                    <span>
+                        Jumlah item
+                    </span>
+                    <b id="count">0</b>
+                </div><div class="t">
+                    <span>
+                        Total pembelian
+                    </span>
+                    <b id="total">Rp 0</b>
+                </div>
+            </div>
+            <div class="lbl">
+                Metode pembayaran
+            </div>
+            <div class="seg">
+                <input type="hidden" name="metode" id="metode" value="TUNAI">
+                <button type="button" class="on" onclick="pilih('metode','TUNAI',this)">Tunai</button>
+                <button type="button" onclick="pilih('metode','QRIS',this)">QRIS</button>
+                <button type="button" onclick="pilih('metode','TRANSFER',this)">Transfer</button>
+            </div>
+            <div id="boxTerima">
+                <div class="box sm">
+                    <input name="terima" id="terima" type="number" min="0" placeholder="Uang diterima (Rp)" oninput="hitung()">
+                </div>
+                <div class="kv">
+                    <span>Kembalian</span>
+                    <b id="kmb">Rp 0</b>
+                </div>
+            </div>
+            <button class="cta p" id="btn" disabled>Konfirmasi Transaksi</button>
+            <button type="button" class="cta o" id="kosong" onclick="kosongkan()" disabled>Kosongkan Pesanan</button>
+        </aside>
+    </form>
+{{template "jskeranjang"}}
+<script>
+    function baris(id, nama, q, hg) {
+        return '<div class="it">' +
+            '<div class="n"><b>' + esc(nama) + '</b><small>' +
+            R(hg) + ' / porsi</small></div>' +
+            '<div class="step">' +
+            '<button type="button" onclick="ubah(' + id + ',-1)">−</button>' +
+            '<span>' + q + '</span>' +
+            '<button type="button" class="plus" onclick="ubah(' + id + ',1)">+</button>' +
+            '</div>' +
+            '<button type="button" class="del" onclick="hapus(' + id + ')" aria-label="Hapus">' +
+            '<img src="/static/assets/hapus.svg" alt="">' +
+            '</button></div>';
+    }
+
+    // Mengatur tampilan dan perhitungan pembayaran.
+    function hitung() {
+        const metode = document.getElementById('metode').value;
+        const total = window.TOTAL || 0;
+        const tunai = metode === 'TUNAI';
+
+        const boxTerima = document.getElementById('boxTerima');
+        const inputTerima = document.getElementById('terima');
+        const kembalian = document.getElementById('kmb');
+
+        // Input uang diterima hanya tampil untuk pembayaran tunai.
+        boxTerima.style.display = tunai ? 'block' : 'none';
+
+        const uangDiterima = Number(inputTerima.value) || 0;
+        const hasilKembalian = Math.max(0, uangDiterima - total);
+
+        kembalian.textContent = R(hasilKembalian);
+
+        // Konfirmasi hanya aktif jika keranjang berisi menu.
+        // Untuk tunai, uang diterima harus mencukupi total.
+        const pembayaranValid = !tunai || uangDiterima >= total;
+
+        document.getElementById('btn').disabled =
+            !(total > 0 && pembayaranValid);
+
+        document.getElementById('kosong').disabled = total <= 0;
+    }
+
+    // Perhitungan awal ketika halaman dibuka.
+    document.addEventListener('DOMContentLoaded', hitung);
+</script>
+{{end}}

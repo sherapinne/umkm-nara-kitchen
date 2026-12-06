@@ -1,0 +1,245 @@
+{{define "content"}}
+<div class="hd">
+    <div>
+        <h1>Shift Kasir</h1>
+        <p class="sub">Kelola shift pribadi dan pantau aktivitas kasir.</p>
+    </div>
+</div>
+
+{{if .Galat}}<div class="err">{{.Galat}}</div>{{end}}
+{{if .Pesan}}<div class="ok">{{.Pesan}}</div>{{end}}
+
+{{if .Shift}}
+<section class="cd" id="own-shift" data-shift-id="{{.Shift.ID}}">
+    <div class="hd">
+        <div>
+            <h3>Shift Saya</h3>
+            <p class="s">Shift aktif atas nama petugas yang dipilih saat membuka shift.</p>
+        </div>
+        <span class="st ok">AKTIF</span>
+    </div>
+    <div class="kv"><span>Admin</span><b>{{.Shift.NamaKasir}}</b></div>
+    <div class="kv"><span>Waktu mulai shift</span><b>{{waktu .Shift.WaktuMulai}}</b></div>
+    <div class="stats">
+        <div class="stat"><small>Jumlah transaksi</small><b id="own-count">{{.Shift.JumlahTransaksi}}</b></div>
+        <div class="stat"><small>Total penjualan</small><b id="own-sales">{{rp .Shift.TotalPenjualan}}</b></div>
+        <div class="stat"><small>Penjualan tunai</small><b id="own-cash">{{rp .Shift.PenjualanTunai}}</b></div>
+        <div class="stat"><small>Non-tunai</small><b id="own-noncash">{{rp .Shift.PenjualanNonTunai}}</b></div>
+    </div>
+    <div class="kv"><span>Modal awal (uang fisik di laci)</span><b>{{rp .Shift.ModalAwal}}</b></div>
+    <p class="note">Angka transaksi dan penjualan diperbarui otomatis setiap 5 detik.</p>
+    <div class="ac">
+        <a class="bt" href="/kasir/transaksi">Mulai Transaksi</a>
+        <button class="bt p" type="button" onclick="document.getElementById('close-shift').hidden=false">Tutup Shift</button>
+    </div>
+    <form id="close-shift" class="cd mt" method="post" action="/kasir/shift/tutup" hidden>
+        <h3>Konfirmasi Tutup Shift</h3>
+        <p class="s">Hitung seluruh uang tunai fisik yang ada di laci kasir saat ini.</p>
+        <input type="hidden" name="id_shift" value="{{.Shift.ID}}">
+        <div class="field">
+            <label>Uang akhir fisik (Rupiah)</label>
+            <div class="box sm"><input type="number" name="uang_akhir_fisik" min="0" step="1" placeholder="Contoh: 850000" required></div>
+        </div>
+        <div class="field">
+            <label>Catatan pergantian shift (opsional)</label>
+            <div class="box ta"><textarea name="catatan_tutup" maxlength="1000" placeholder="Contoh: Uang pecahan Rp10.000 kurang satu lembar."></textarea></div>
+        </div>
+        <p class="note">Kas seharusnya dihitung dari modal awal ditambah penjualan tunai yang sudah lunas dan tidak dibatalkan.</p>
+        <div class="ac">
+            <button class="bt" type="button" onclick="document.getElementById('close-shift').hidden=true">Kembali</button>
+            <button class="bt p" type="submit" onclick="return confirm('Tutup shift sekarang? Pastikan uang fisik sudah dihitung.')">Simpan & Tutup Shift</button>
+        </div>
+    </form>
+</section>
+{{else}}
+<section class="cd">
+    <h3>Buka Shift Baru</h3>
+    <p class="s">Hitung uang tunai yang benar-benar tersedia di laci kasir sebelum mulai bertugas.</p>
+    <form method="post" action="/kasir/shift/buka">
+        <div class="field">
+            <label>Nama admin kasir yang bertugas</label>
+            <div class="box sm">
+                <select name="admin_kasir_id" required>
+                    <option value="">Pilih nama admin kasir</option>
+                    {{range .Cashiers}}
+                    <option value="{{.ID}}">{{.Nama}}</option>
+                    {{end}}
+                </select>
+            </div>
+            {{if not .Cashiers}}<small class="note">Belum ada nama admin kasir. Minta owner menambahkan nama terlebih dahulu.</small>{{end}}
+        </div>
+        <div class="field">
+            <label>Modal awal (Rupiah)</label>
+            <div class="box sm"><input type="number" name="modal_awal" min="0" step="1" placeholder="Contoh: 200000" required></div>
+        </div>
+        <p class="note">Modal awal adalah uang fisik di laci, bukan omzet atau total penjualan.</p>
+        <div class="ac"><button type="submit" class="bt p">Buka Shift</button></div>
+    </form>
+</section>
+{{end}}
+
+{{if .IsOwner}}
+<section class="cd mt">
+    <div class="hd">
+        <div>
+            <h3>Monitoring Semua Admin Kasir</h3>
+            <p class="s">Owner dapat memantau shift aktif dan rekap tiap admin.</p>
+        </div>
+    </div>
+    <form method="get" action="/kasir/shift" class="field">
+        <label>Filter nama admin kasir</label>
+        <div class="box sm">
+            <select name="admin_id" onchange="this.form.submit()">
+                <option value="semua" {{if eq .SelectedAdminID 0}}selected{{end}}>Semua admin kasir</option>
+                {{range .Cashiers}}
+                <option value="{{.ID}}" {{if eq $.SelectedAdminID .ID}}selected{{end}}>{{.Nama}}</option>
+                {{end}}
+            </select>
+        </div>
+    </form>
+    <div class="tb-wrap">
+        <table class="tb">
+            <thead><tr><th>Admin</th><th>Mulai shift</th><th>Transaksi</th><th>Penjualan</th><th>Status</th></tr></thead>
+            <tbody>
+            {{range .ActiveShifts}}
+                <tr>
+                    <td><b>{{.NamaKasir}}</b></td>
+                    <td>{{waktu .WaktuMulai}}</td>
+                    <td>{{.JumlahTransaksi}}</td>
+                    <td>{{rp .TotalPenjualan}}</td>
+                    <td><span class="st ok">AKTIF</span></td>
+                </tr>
+            {{else}}
+                <tr><td colspan="5" class="empty">Belum ada admin dengan shift aktif pada filter ini.</td></tr>
+            {{end}}
+            </tbody>
+        </table>
+    </div>
+</section>
+{{end}}
+
+{{if .IsOwner}}
+<section class="cd mt">
+    <h3>Kelola Data Admin Kasir</h3>
+    <p class="s">Owner dapat menambah, memperbarui, dan menonaktifkan petugas. Tanggal lahir digunakan untuk menghitung usia. Data petugas yang pernah bertugas tetap terkait dengan riwayat shift.</p>
+    <form method="post" action="/kasir/shift/admin/tambah" class="field">
+        <h4>Tambah admin kasir</h4>
+        <div class="grid-2">
+            <div class="field"><label>Nama lengkap *</label><div class="box sm"><input type="text" name="nama_admin" maxlength="100" placeholder="Contoh: Nadya Rahma" required></div></div>
+            <div class="field"><label>Tanggal lahir</label><div class="box sm"><input type="date" name="tanggal_lahir"></div></div>
+            <div class="field"><label>Nomor HP / WhatsApp</label><div class="box sm"><input type="tel" name="no_hp" maxlength="30" placeholder="08xxxxxxxxxx"></div></div>
+            <div class="field"><label>Email</label><div class="box sm"><input type="email" name="email" maxlength="150" placeholder="nama@email.com"></div></div>
+        </div>
+        <div class="field"><label>Alamat</label><div class="box ta"><textarea name="alamat" maxlength="500" rows="2" placeholder="Alamat domisili admin kasir"></textarea></div></div>
+        <div class="ac"><button type="submit" class="bt p">Tambah Admin Kasir</button></div>
+    </form>
+    <div class="tb-wrap">
+        <table class="tb">
+            <thead><tr><th>Identitas Admin Kasir</th><th>Kontak & Alamat</th><th>Aksi</th></tr></thead>
+            <tbody>
+            {{range .Cashiers}}
+            <tr>
+                <td>
+                    <b>{{.Nama}}</b><br>
+                    <small class="s">{{if .TanggalLahir}}{{.Usia}} tahun · Lahir {{.TanggalLahir}}{{else}}Tanggal lahir belum diisi{{end}}</small>
+                </td>
+                <td>
+                    {{if .NoHP}}<div>{{.NoHP}}</div>{{end}}
+                    {{if .Email}}<div>{{.Email}}</div>{{end}}
+                    {{if .Alamat}}<small class="s">{{.Alamat}}</small>{{end}}
+                </td>
+                <td>
+                    <details>
+                        <summary class="bt">Ubah Data</summary>
+                        <form method="post" action="/kasir/shift/admin/ubah" class="field mt">
+                            <input type="hidden" name="id_admin_kasir" value="{{.ID}}">
+                            <label>Nama lengkap</label><div class="box sm"><input name="nama_admin" value="{{.Nama}}" maxlength="100" required></div>
+                            <label>Tanggal lahir</label><div class="box sm"><input type="date" name="tanggal_lahir" value="{{.TanggalLahir}}"></div>
+                            <label>Nomor HP</label><div class="box sm"><input type="tel" name="no_hp" value="{{.NoHP}}" maxlength="30"></div>
+                            <label>Email</label><div class="box sm"><input type="email" name="email" value="{{.Email}}" maxlength="150"></div>
+                            <label>Alamat</label><div class="box ta"><textarea name="alamat" maxlength="500" rows="2">{{.Alamat}}</textarea></div>
+                            <button type="submit" class="bt p">Simpan Perubahan</button>
+                        </form>
+                    </details>
+                    <form method="post" action="/kasir/shift/admin/hapus" onsubmit="return confirm('Nonaktifkan {{.Nama}} dari pilihan admin kasir? Riwayat shift tetap disimpan.')">
+                        <input type="hidden" name="id_admin_kasir" value="{{.ID}}">
+                        <button type="submit" class="bt">Nonaktifkan</button>
+                    </form>
+                </td>
+            </tr>
+            {{else}}<tr><td colspan="3" class="empty">Belum ada admin kasir.</td></tr>{{end}}
+            </tbody>
+        </table>
+    </div>
+</section>
+{{end}}
+
+<section class="cd mt">
+    <h3>Riwayat Shift</h3>
+    <p class="s">Riwayat shift terbaru {{if .IsOwner}}seluruh admin{{else}}akun ini{{end}}.</p>
+    <div class="tb-wrap">
+        <table class="tb">
+            <thead><tr><th>Admin</th><th>Mulai</th><th>Selesai</th><th>Transaksi</th><th>Penjualan</th><th>Modal awal</th><th>Uang akhir</th><th>Selisih kas</th><th>Status</th></tr></thead>
+            <tbody>
+            {{range .History}}
+            <tr>
+                <td>{{.NamaKasir}}</td>
+                <td>{{waktu .WaktuMulai}}</td>
+                <td>{{waktu .WaktuSelesai}}</td>
+                <td>{{.JumlahTransaksi}}</td>
+                <td>{{rp .TotalPenjualan}}</td>
+                <td>{{rp .ModalAwal}}</td>
+                <td>{{if .UangAkhirFisik}}{{rp .UangAkhirFisik}}{{else}}-{{end}}</td>
+                <td>{{if .SelisihKas}}{{rp .SelisihKas}}{{else}}-{{end}}</td>
+                <td><span class="st {{if eq .Status "AKTIF"}}ok{{end}}">{{.Status}}</span></td>
+            </tr>
+            {{else}}
+            <tr><td colspan="9" class="empty">Belum ada riwayat shift.</td></tr>
+            {{end}}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+(() => {
+    const ownCard = document.getElementById('own-shift');
+    const adminFilter = new URLSearchParams(window.location.search).get('admin_id') || 'semua';
+    const fmt = value => 'Rp ' + Number(value || 0).toLocaleString('id-ID');
+
+    async function refreshShift() {
+        try {
+            const response = await fetch('/kasir/shift/data?admin_id=' + encodeURIComponent(adminFilter), {
+                headers: {'Accept': 'application/json'},
+                cache: 'no-store'
+            });
+            if (!response.ok) return;
+            const data = await response.json();
+
+            if (ownCard && data.own_shift) {
+                document.getElementById('own-count').textContent = data.own_shift.jumlah_transaksi;
+                document.getElementById('own-sales').textContent = fmt(data.own_shift.total_penjualan);
+                document.getElementById('own-cash').textContent = fmt(data.own_shift.penjualan_tunai);
+                document.getElementById('own-noncash').textContent = fmt(data.own_shift.penjualan_non_tunai);
+            }
+
+            if (data.active_shifts) {
+                data.active_shifts.forEach(shift => {
+                    const row = document.querySelector('[data-active-shift="' + shift.id + '"]');
+                    if (!row) return;
+                    row.querySelector('[data-count]').textContent = shift.jumlah_transaksi;
+                    row.querySelector('[data-sales]').textContent = fmt(shift.total_penjualan);
+                });
+            }
+        } catch (error) {
+            console.warn('Pembaruan data shift gagal:', error);
+        }
+    }
+
+    if (ownCard || document.querySelector('[data-active-shift]')) {
+        refreshShift();
+        window.setInterval(refreshShift, 5000);
+    }
+})();
+</script>
+{{end}}

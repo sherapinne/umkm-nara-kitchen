@@ -1,0 +1,4 @@
+{{define "content"}}
+<div class="hd"><div><h1>Laporan Harian</h1><p class="sub">Ringkasan penjualan dan menu terlaris.</p></div><form method="get" action="/laporan" class="actions"><input type="date" name="tanggal" value="{{.L.Tanggal}}"><button class="bt p">Tampilkan</button></form></div>
+<div class="stats"><div class="stat"><small>Total penjualan lunas</small><b>{{rp .L.Penjualan}}</b></div><div class="stat"><small>Jumlah pesanan</small><b>{{.L.JmlPesanan}}</b></div></div>
+<section class="cd"><h3>Menu terlaris</h3><div class="table-wrap"><table><thead><tr><th>Menu</th><th>Jumlah porsi</th><th>Total penjualan</th></tr></thead><tbody>{{range .L.Terlaris}}<tr><td>{{.Nama}}</td><td>{{.Qty}}</td><td>{{rp .Total}}</td></tr>{{else}}<tr><td colspan="3" class="empty">Belum ada transaksi.</td></tr>{{end}}</tbody></table></div></section>{{end}}

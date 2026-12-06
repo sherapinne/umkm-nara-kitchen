@@ -1,0 +1,125 @@
+{{define "content"}}
+    {{if .PesanBerhasil}}
+        <div class="cd" style="margin-bottom:16px;">
+            <b>Pesanan berhasil dikirim!</b>
+            <p>Kode pesanan: <strong>{{.KodePesanan}}</strong></p>
+            <p>Pesananmu sedang menunggu konfirmasi.</p>
+        </div>
+    {{end}}
+
+    <form method="post" action="/pesan" class="pb">
+        <section>
+            <h1>Mau makan apa hari ini?</h1>
+            <p class="sub">Pilih menu favoritmu, lalu isi data pemesan dan kirim pesanan ke penjual.</p>
+            
+            {{template "kategori"}}
+            <div class="pgrid">{{range .Produk}}{{template "kartup" .}}{{end}}</div>
+        </section>
+    
+        <aside class="cd cartp">
+            <h3>Pesananmu</h3>
+            <p class="s" id="ringkas">0 menu dipilih • 0 porsi</p>
+            <div id="lines"></div><div id="hid"></div>
+            <div class="kv tot">
+                <span>Total pembelian</span>
+                <b id="total">Rp 0</b>
+            </div>
+
+            <div class="field">
+                <label for="pemesan">Nama pemesan *</label>
+                <div class="box sm">
+                    <input id="pemesan" name="pemesan"
+                        value="{{.User.Nama}}"
+                        placeholder="Nama kamu" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="wa">Nomor WhatsApp *</label>
+                <div class="box sm">
+                    <input id="wa" name="wa"
+                        inputmode="tel"
+                        placeholder="08xx xxxx xxxx"
+                        required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="metode_pengambilan">Cara mendapatkan pesanan *</label>
+                <div class="box sm">
+                    <select id="metode_pengambilan"
+                        name="metode_pengambilan" required>
+                        <option value="Ambil di outlet">Ambil di outlet</option>
+                        <option value="Antar ke alamat">Pesan via WhatsApp (diantar)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field" id="alamat-wrap" hidden>
+                <label for="alamat_pengiriman">Alamat pengiriman *</label>
+                <div class="box sm ta">
+                    <textarea id="alamat_pengiriman"
+                        name="alamat_pengiriman"
+                        placeholder="Masukkan alamat lengkap pengiriman..."
+                        rows="3"></textarea>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="catatan">Catatan untuk penjual (opsional)</label>
+                <div class="box sm ta">
+                    <textarea id="catatan" name="catatan"
+                        placeholder="Contoh: Sambal dipisah."></textarea>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="metode_pembayaran">Metode pembayaran *</label>
+                <div class="box sm">
+                    <select id="metode_pembayaran" name="metode_pembayaran" required>
+                        <option value="">Pilih metode pembayaran</option>
+                        <option value="QRIS">QRIS</option>
+                        <option value="TRANSFER">Transfer Bank</option>
+                        <option value="CASH">Cash</option>
+                    </select>
+                </div>
+                <p class="s" id="info-pembayaran">
+                    Pilih metode pembayaran untuk melanjutkan.
+                </p>
+            </div>
+
+            <button class="btn p" id="btn" disabled>Kirim pesanan</button>
+        </aside>
+    </form>
+
+{{template "jskeranjang"}}
+    <script>
+        function baris(id,nama,q,hg){
+            return '<div class="kv"><span>'+esc(nama)+'<br><small>'+q+' x '+R(hg)+'</small></span><b>'+R(q*hg)+'</b></div>';
+        }
+
+        function hitung(){
+            document.getElementById('btn').disabled = !(window.TOTAL > 0);
+        }
+
+        // Menampilkan alamat hanya jika pelanggan memilih pengantaran.
+        const metodePengambilan = document.getElementById('metode_pengambilan');
+        const alamatWrap = document.getElementById('alamat-wrap');
+        const alamatInput = document.getElementById('alamat_pengiriman');
+
+        function aturAlamat(){
+            const antar = metodePengambilan.value === 'Antar ke alamat';
+
+            alamatWrap.hidden = !antar;
+            alamatInput.required = antar;
+
+            if (!antar) {
+                alamatInput.value = '';
+            }
+        }
+
+        metodePengambilan.addEventListener('change', aturAlamat);
+        aturAlamat();
+    </script>
+{{end}}
+

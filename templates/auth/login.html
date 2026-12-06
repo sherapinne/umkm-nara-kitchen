@@ -1,64 +1,9 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Masuk ke akunmu - Nara's Kitchen</title>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=DM+Sans:opsz,wght@9..40,400;9..40,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../style.css">
-</head>
-<body>
-
-<section class="screen on" id="login">
-  <!-- Brand Panel Kiri Gradient Sesuai Figma -->
-  <div class="brand-panel grad" style="display:flex">
-    <img src="../../assets/logo-big.png" alt="Logo Nara's Kitchen">
-    <h2>Nara's Kitchen</h2>
-  </div>
-
-  <!-- Form Kanan Sesuai Figma -->
-  <div class="form-pane">
-    <div class="form">
-      <h1>Masuk ke akunmu</h1>
-      <p class="sub">Masuk untuk mulai mengelola pesanan Nara's Kitchen.</p>
-      
-      <div class="field">
-        <label>Email</label>
-        <div class="box">
-          <input type="email" id="email" placeholder="nama@email.com" value="kasir@naraskitchen.com">
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Password</label>
-        <div class="box">
-          <input id="pw" type="password" placeholder="Masukkan password" value="12345678">
-          <img id="eye" src="../../assets/eye.svg" alt="Tampilkan" style="cursor:pointer">
-        </div>
-      </div>
-
-      <div class="forgot">
-        <a href="#lupa">Lupa password?</a>
-      </div>
-
-      <a class="btn p" href="../kasir/index.html">Masuk</a>
-
-      <div class="div"><i></i>atau<i></i></div>
-      <a class="btn g" href="#">
-        <img src="../../assets/google.svg" alt="">Lanjutkan dengan Google
-      </a>
-
-      <p class="signup">Belum punya akun? <a href="#daftar">Daftar sekarang</a></p>
-    </div>
-  </div>
-</section>
-
-<script>
-  document.getElementById('eye').onclick = function() {
-    const p = document.getElementById('pw');
-    p.type = p.type === 'password' ? 'text' : 'password';
-  };
-</script>
-
-</body>
-</html>
+{{define "page"}}<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Masuk – Nara’s Kitchen</title>{{template "css"}}</head>
+<body><div class="auth"><section class="brand-panel grad"><img src="/static/assets/logo-big.png" alt=""><h2>Nara’s Kitchen</h2></section>
+<section class="form-pane"><form class="form" method="post" action="/login"><h1>Masuk ke akunmu</h1><p class="sub">{{if .Pembeli}}Masuk untuk mulai memesan menu Nara’s Kitchen.{{else}}Masuk untuk mulai mengelola pesanan Nara’s Kitchen.{{end}}</p>
+{{if .Galat}}<div class="err">{{.Galat}}</div>{{end}}<input type="hidden" name="peran" value="{{if .Pembeli}}pembeli{{end}}">
+<div class="field"><label for="email">Email</label><div class="box"><input id="email" name="email" type="email" value="{{.Email}}" placeholder="nama@email.com" required autofocus></div></div>
+<div class="field"><label for="pw">Password</label><div class="box"><input id="pw" name="password" type="password" placeholder="Masukkan password" required><img src="/static/assets/eye.svg" alt="Tampilkan password" style="cursor:pointer" onclick="var p=document.getElementById('pw');p.type=p.type==='password'?'text':'password'"></div></div>
+<button class="btn p">Masuk</button>
+<p class="signup">{{if .Pembeli}}Belum punya akun? <a href="/register">Daftar sekarang</a> · {{end}}<a href="/">← Kembali</a></p>
+<div class="demo">Akun contoh:<br>{{if .Pembeli}}pembeli@nara.id / pembeli12345{{else}}admin@nara.id / admin12345<br>kasir@nara.id / kasir12345{{end}}</div></form></section></div></body></html>{{end}}

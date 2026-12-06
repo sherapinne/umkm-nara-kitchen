@@ -1,0 +1,6 @@
+{{define "content"}}<div class="hd"><div><h1>Riwayat Pesanan</h1><p class="sub">Klik baris untuk melihat detail pesanan.</p></div></div>
+<div class="chips"><a href="/kasir/riwayat" class="chip {{if eq .Filter ""}}on{{end}}">Semua · {{index .Hitung ""}}</a><a href="/kasir/riwayat?status=DIPROSES" class="chip {{if eq .Filter "DIPROSES"}}on{{end}}">Diproses · {{index .Hitung "DIPROSES"}}</a><a href="/kasir/riwayat?status=SELESAI" class="chip {{if eq .Filter "SELESAI"}}on{{end}}">Selesai · {{index .Hitung "SELESAI"}}</a><a href="/kasir/riwayat?status=DIBATALKAN" class="chip {{if eq .Filter "DIBATALKAN"}}on{{end}}">Dibatalkan · {{index .Hitung "DIBATALKAN"}}</a></div>
+<section class="cd mt"><h3>Daftar pesanan</h3><p class="s">Transaksi dari outlet, WhatsApp, ShopeeFood, dan web pelanggan.</p>
+<table class="tb"><tr><th>No.</th><th>Waktu</th><th>Sumber</th><th>Total</th><th>Pembayaran</th><th>Status</th></tr>
+{{range .Daftar}}<tr class="klik" onclick="location='/transaksi/{{.ID}}'"><td><b>{{.Kode}}</b></td><td>{{waktu .Waktu}}</td><td>{{.Sumber}}</td><td>{{rp .Total}}</td><td>{{if .Dibayar}}<span class="st ok">Lunas · {{metode .Metode}}</span>{{else}}<span class="st pr">Belum bayar</span>{{end}}</td><td><span class="st {{stcls .Status}}">{{judul .Status}}</span></td></tr>
+{{else}}<tr><td colspan="6">Tidak ada pesanan.</td></tr>{{end}}</table></section>{{end}}

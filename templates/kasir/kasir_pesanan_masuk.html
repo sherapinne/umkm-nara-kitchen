@@ -1,0 +1,80 @@
+
+{{define "content"}}
+<div class="hd">
+    <div>
+        <h1>Pesanan Masuk</h1>
+        <p class="sub">
+            Daftar pesanan pelanggan dari aplikasi yang menunggu konfirmasi.
+        </p>
+    </div>
+</div>
+
+<section class="cd mt">
+    <h3>Menunggu Konfirmasi</h3>
+    <p class="s">
+        Periksa detail pesanan sebelum melanjutkan ke tahap proses.
+    </p>
+
+    <table class="tb">
+        <tr>
+            <th>No. Pesanan</th>
+            <th>Waktu</th>
+            <th>Nama Pelanggan</th>
+            <th>Pengambilan</th>
+            <th>Total</th>
+            <th>Metode Bayar</th>
+            <th>Status Bayar</th>
+            <th>Aksi</th>
+        </tr>
+
+        {{range .Daftar}}
+        <tr>
+            <td><b>{{.Kode}}</b></td>
+            <td>{{waktu .Waktu}}</td>
+            <td>
+                <b>{{.Pemesan}}</b>
+                {{if .NoHP}}
+                <br><small>{{.NoHP}}</small>
+                {{end}}
+            </td>
+            <td>
+                {{.Pengambilan}}
+                {{if .Alamat}}
+                <br><small>{{.Alamat}}</small>
+                {{end}}
+            </td>
+            <td>{{rp .Total}}</td>
+            <td>
+                {{if eq .MetodeBayar "QRIS"}}
+                    QRIS
+                {{else if eq .MetodeBayar "TRANSFER"}}
+                    Transfer Bank
+                {{else if eq .MetodeBayar "CASH"}}
+                    Cash
+                {{else}}
+                    -
+                {{end}}
+            </td>
+            <td>
+                {{if eq .StatusBayar "LUNAS"}}
+                    <span class="st ok">Lunas</span>
+                {{else}}
+                    <span class="st pr">Belum lunas</span>
+                {{end}}
+            </td>
+            <td>
+                <a class="bt p" href="/kasir/pesanan-masuk/{{.ID}}">
+                    Detail
+                </a>
+            </td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="8" style="text-align:center;padding:24px">
+                    Belum ada pesanan yang menunggu konfirmasi.
+                </td>
+            </tr>
+        {{end}}
+    </table>
+</section>
+{{end}}

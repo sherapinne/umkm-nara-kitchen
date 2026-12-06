@@ -1,0 +1,13 @@
+{{define "content"}}<div class="hd"><div><h1>Stok Bahan</h1><p class="sub">{{len .Stok}} item dalam daftar stok.</p></div></div>
+<div class="g"><div><section class="cd"><h3>Daftar bahan</h3><p class="s">Status berubah otomatis mengikuti batas minimum.</p>
+<table class="tb"><tr><th>Item</th><th>Jumlah</th><th>Status</th></tr>{{range .Stok}}<tr><td><b>{{.Nama}}</b></td><td>{{.Qty}} {{.Satuan}}</td><td><span class="st {{stcls .Status}}">{{.Status}}</span></td></tr>{{else}}<tr><td colspan="3">Belum ada item stok.</td></tr>{{end}}</table></section></div>
+<div class="col"><form class="cd" method="post" action="/stok"><h3>Tambah item</h3><p class="s">Catat bahan baru atau tambahan stok.</p>
+<div class="field"><label>Nama</label><div class="box sm"><input name="nama" placeholder="Contoh: Cabai rawit" required></div></div>
+<div class="field"><label>Jumlah</label><div class="box sm"><input name="qty" type="number" min="0" step="any" placeholder="0" required></div></div>
+<div class="field"><label>Satuan</label><div class="box sm"><input name="satuan" placeholder="kg, liter, box" required></div></div>
+<div class="field"><label>Batas minimum</label><div class="box sm"><input name="minimum" type="number" min="0" step="any" value="3"></div></div>
+<div class="ac" style="margin-top:0"><button class="bt p">Simpan</button></div></form>
+<form class="cd" method="post" action="/stok/pakai"><h3>Catat pemakaian</h3><p class="s">Kurangi stok saat bahan dipakai.</p>
+<div class="field"><label>Item</label><div class="box sm"><select name="id">{{range .Stok}}<option value="{{.ID}}">{{.Nama}} ({{.Qty}} {{.Satuan}})</option>{{end}}</select></div></div>
+<div class="field"><label>Jumlah dipakai</label><div class="box sm"><input name="jumlah" type="number" min="0" step="any" placeholder="0" required></div></div>
+<div class="ac" style="margin-top:0"><button class="bt p">Catat</button></div></form></div></div>{{end}}
