@@ -23,6 +23,8 @@ import (
 
 //go:embed static
 var staticFS embed.FS
+
+//go:embed templates
 var templatesFS embed.FS
 
 func nilIfEmpty(value string) any {

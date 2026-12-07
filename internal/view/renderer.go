@@ -40,7 +40,7 @@ func (r *Renderer) RenderAuth(w http.ResponseWriter, page string, data any) erro
 		path.Join("templates", "auth", page),
 	}
 
-	tmpl, err := template.New("auth").Funcs(r.funcMap).ParseFiles(files...)
+	tmpl, err := template.New("auth").Funcs(r.funcMap).ParseFS(r.templates, files...)
 	if err != nil {
 		return fmt.Errorf("parse auth template: %w", err)
 	}
@@ -59,7 +59,7 @@ func (r *Renderer) RenderApp(w http.ResponseWriter, contentFile string, data any
 		path.Join("templates", contentFile),
 	}
 
-	tmpl, err := template.New("app").Funcs(r.funcMap).ParseFiles(files...)
+	tmpl, err := template.New("app").Funcs(r.funcMap).ParseFS(r.templates, files...)
 	if err != nil {
 		return fmt.Errorf("parse app template: %w", err)
 	}

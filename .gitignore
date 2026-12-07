@@ -19,4 +19,4 @@ Thumbs.db
 .idea/
 
 # Database backup
-backup-nara.sql
+backup-nara*.sql
