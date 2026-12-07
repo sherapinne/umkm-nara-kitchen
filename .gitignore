@@ -17,3 +17,6 @@ umkm-nara-kitchen
 Thumbs.db
 .vscode/
 .idea/
+
+# Database backup
+backup-nara.sql
