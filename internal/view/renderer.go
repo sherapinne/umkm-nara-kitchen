@@ -4,22 +4,23 @@ import (
 	"bytes"
 	"fmt"
 	"html/template"
+	"io/fs"
 	"math"
 	"net/http"
-	"path/filepath"
+	"path"
 	"strconv"
 	"strings"
 	"time"
 )
 
 type Renderer struct {
-	templatesDir string
-	funcMap      template.FuncMap
+	templates fs.FS
+	funcMap   template.FuncMap
 }
 
-func NewRenderer(templatesDir string) *Renderer {
+func NewRenderer(templates fs.FS) *Renderer {
 	return &Renderer{
-		templatesDir: templatesDir,
+		templates: templates,
 		funcMap: template.FuncMap{
 			"foto":   foto,
 			"rp":     rupiah,
@@ -35,8 +36,8 @@ func NewRenderer(templatesDir string) *Renderer {
 // RenderAuth menampilkan halaman autentikasi yang menggunakan template "page".
 func (r *Renderer) RenderAuth(w http.ResponseWriter, page string, data any) error {
 	files := []string{
-		filepath.Join(r.templatesDir, "style.html"),
-		filepath.Join(r.templatesDir, "auth", page),
+		"templates/style.html",
+		path.Join("templates", "auth", page),
 	}
 
 	tmpl, err := template.New("auth").Funcs(r.funcMap).ParseFiles(files...)
@@ -50,12 +51,12 @@ func (r *Renderer) RenderAuth(w http.ResponseWriter, page string, data any) erro
 // RenderApp menampilkan halaman aplikasi dengan layout dashboard.
 func (r *Renderer) RenderApp(w http.ResponseWriter, contentFile string, data any) error {
 	files := []string{
-		filepath.Join(r.templatesDir, "style.html"),
-		filepath.Join(r.templatesDir, "component/layout.html"),
-		filepath.Join(r.templatesDir, "component/header.html"),
-		filepath.Join(r.templatesDir, "component/sidebar.html"),
-		filepath.Join(r.templatesDir, "component/footer.html"),
-		filepath.Join(r.templatesDir, contentFile),
+		"templates/style.html",
+		path.Join("templates", "component", "layout.html"),
+		path.Join("templates", "component", "header.html"),
+		path.Join("templates", "component", "sidebar.html"),
+		path.Join("templates", "component", "footer.html"),
+		path.Join("templates", contentFile),
 	}
 
 	tmpl, err := template.New("app").Funcs(r.funcMap).ParseFiles(files...)

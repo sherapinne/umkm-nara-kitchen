@@ -23,6 +23,7 @@ import (
 
 //go:embed static
 var staticFS embed.FS
+var templatesFS embed.FS
 
 func nilIfEmpty(value string) any {
 	if value == "" {
@@ -55,7 +56,7 @@ func main() {
 	}
 
 	// Renderer HTML
-	renderer := view.NewRenderer("templates")
+	renderer := view.NewRenderer(templatesFS)
 
 	// Konfigurasi port
 	port := os.Getenv("PORT")
